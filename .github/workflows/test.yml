@@ -23,6 +23,8 @@ jobs:
             fs.writeFileSync('/tmp/page.js', m[1]);
           "
           node --check /tmp/page.js
+      - name: Worker must parse
+        run: node --check tools/endpoint-worker.js
       - name: Run test suite
         run: node test.js
 

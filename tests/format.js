@@ -7,11 +7,29 @@ function grab(name){
 }
 const L = new Function(grab('toCSV')+grab('splitRow')+'return {toCSV,splitRow};')();
 
-// replicate the live comment filter exactly as the file now has it
-const filt = l => { const t = l.trim().replace(/^"+/, ""); return t.length && t.charAt(0) !== "#"; };
+/* Extract the live comment filter from runBatch rather than restating it.
+   A copy here would keep passing after the page regressed, which is the one
+   thing this assertion exists to catch. */
+function grabBatchFilter(){
+  const at = script.indexOf('function runBatch(');
+  if(at < 0) return null;
+  const cb = script.indexOf('.filter(function(l){', at);
+  if(cb < 0 || cb > at + 400) return null;
+  const open = script.indexOf('{', cb + 18);
+  let d = 0;
+  for(let k = open; k < script.length; k++){
+    if(script[k] === '{') d++;
+    else if(script[k] === '}'){ d--; if(d === 0) return script.slice(open + 1, k); }
+  }
+  return null;
+}
+const filtSrc = grabBatchFilter();
+const filt = filtSrc ? new Function('l', filtSrc) : null;
 
 let pass=0,fail=0;
 const t=(n,g,w)=>{ if(JSON.stringify(g)===JSON.stringify(w))pass++; else {fail++;console.log('FAIL '+n+'\n  got  '+JSON.stringify(g)+'\n  want '+JSON.stringify(w));} };
+
+t('live comment filter extracted from runBatch', typeof filt, 'function');
 
 // the ACTUAL template now emitted by the page
 const tmpl = L.toCSV([

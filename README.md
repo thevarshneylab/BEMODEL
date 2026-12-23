@@ -38,8 +38,10 @@ the target base but introduces a bystander missense is reported as such.
 
 **Off-target.** A CRISPOR hand-off with the spacer, genome and PAM filled in.
 Published artifacts cannot open a connection to a third-party host, so the
-built-in GGGenome search needs a proxy endpoint; set one under *Data endpoint*
-and it works.
+built-in GGGenome search needs a proxy; deploy `tools/endpoint-worker.js`, paste
+its URL under *Data endpoint*, and both the search and the GRCz12tu coordinate
+lookup start working. `tools/offtarget-scan.c` is the genome-scale scan the page
+cannot do, with its measured throughput.
 
 ## Editing windows
 
@@ -77,17 +79,25 @@ which is where it belongs.
 ## Tests
 
 ```
-node test.js                  # design logic, dependency-free
+node test.js                  # 156 assertions, dependency-free
 python3 tests/browser/ui.py   # one browser suite (needs playwright + chromium)
 ```
 
-`test.js` runs the three suites under `tests/`, which read `index.html`
-directly and exercise window placement, PAM matching with IUPAC codes,
-bystander mapping, codon consequences, scoring, the genome table, CSV
-formatting, and the off-target filter. The suites under `tests/browser/`
-drive the real page in Chromium and cover the input modes, the scan table, the
-hover track, the editor auto-switch, coordinate fetch, and the data endpoint.
-CI runs both on every push.
+`test.js` runs the four suites under `tests/`. Three of them read `index.html`
+directly and exercise window placement, PAM matching with IUPAC codes, bystander
+mapping, codon consequences, scoring, the genome table, CSV formatting and the
+off-target filter; the fourth exercises the proxy's routing and refusals with
+`fetch` stubbed, so it needs no network.
+
+These read the page rather than restating it. Where a test needs a predicate
+that lives inline in the page — the batch comment filter, for one — it extracts
+that predicate's source from `index.html` and fails loudly if it can no longer
+find it, because a copy kept in the test file would go on passing after the page
+regressed, which is the one thing the assertion exists to catch.
+
+The 13 suites under `tests/browser/` drive the real page in Chromium: input
+modes, the scan table, the hover track, the editor auto-switch, coordinate
+fetch, scoring, and the endpoint panel. CI runs both on every push.
 
 ## Licence
 

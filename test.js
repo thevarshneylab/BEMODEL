@@ -12,12 +12,12 @@
 const { execFileSync } = require("child_process");
 const path = require("path");
 
-const suites = ["logic", "format", "offtarget"];
+const suites = ["logic", "format", "offtarget", "endpoint.mjs"];
 let total = 0, failedSuites = 0;
 
 for (const name of suites) {
-  const file = path.join(__dirname, "tests", name + ".js");
-  process.stdout.write(name.padEnd(12));
+  const file = path.join(__dirname, "tests", name.endsWith(".mjs") ? name : name + ".js");
+  process.stdout.write(name.replace(/\.mjs$/, "").padEnd(12));
   try {
     const out = execFileSync(process.execPath, [file], { encoding: "utf8" });
     const line = out.trim().split("\n").pop();
