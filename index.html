@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BEmodel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f4f3ef; --panel:#fff; --panel2:#faf9f6;
+  --ink:#1a1c20; --muted:#5f646d; --faint:#8b9099;
+  --line:#dcd8d0; --line2:#eae7e0;
+  --accent:#0f6f68; --accent-ink:#fff; --accent-soft:#e2f0ee;
+  --target:#c2521a; --bystander:#8a6d1f; --danger:#a4342a;
+  --peak:#d4ece6; --win:#edf0ee;
+  --ok:#2e7d58;
+  --font-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --r:9px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#131519; --panel:#1b1e23; --panel2:#20242a;
+    --ink:#e8e6e1; --muted:#9aa1ab; --faint:#767d87;
+    --line:#2f343b; --line2:#262b31;
+    --accent:#4fc2b7; --accent-ink:#0c1a19; --accent-soft:#16312f;
+    --target:#f08a52; --bystander:#d6b85a; --danger:#e8705f;
+    --peak:#133a38; --win:#23272d; --ok:#5bbd8c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme=dark]{
+  --bg:#131519; --panel:#1b1e23; --panel2:#20242a;
+  --ink:#e8e6e1; --muted:#9aa1ab; --faint:#767d87;
+  --line:#2f343b; --line2:#262b31;
+  --accent:#4fc2b7; --accent-ink:#0c1a19; --accent-soft:#16312f;
+  --target:#f08a52; --bystander:#d6b85a; --danger:#e8705f;
+  --peak:#133a38; --win:#23272d; --ok:#5bbd8c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font-ui); font-size:15px; line-height:1.5;
+  padding:0 max(14px,env(safe-area-inset-left,0)) calc(48px + env(safe-area-inset-bottom,0)) max(14px,env(safe-area-inset-right,0));
+}
+.wrap{max-width:1140px;margin:0 auto}
+a{color:var(--accent)}
+h1{font-size:clamp(21px,3.4vw,27px);font-weight:600;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:16px;font-weight:600;margin:0 0 4px}
+h3{font-size:13.5px;font-weight:600;margin:0 0 6px}
+p{margin:0}
+.eyebrow{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+.sub{color:var(--muted);max-width:68ch;margin:5px 0 0;font-size:14px}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.55}
+.hint.tight{line-height:1.45}
+
+/* ---- top bar ---- */
+header.top{padding:22px 0 14px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+.brandline{min-width:min(100%,380px);flex:1}
+.toolbtns{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+
+/* ---- controls ---- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px}
+.panel + .panel{margin-top:13px}
+.row{display:flex;flex-wrap:wrap;gap:11px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.grow{flex:1 1 260px}
+label,.lab{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+input,select,textarea{
+  font-family:var(--font-mono);font-size:13px;color:var(--ink);background:var(--panel2);
+  border:1px solid var(--line);border-radius:7px;padding:8px 9px;width:100%;
+}
+select{font-family:var(--font-ui);min-width:140px;cursor:pointer}
+textarea{min-height:92px;resize:vertical;line-height:1.65;letter-spacing:.045em}
+textarea.plain{font-family:var(--font-mono);letter-spacing:.02em;line-height:1.55}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.base:focus-visible,.tab:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px}
+button{
+  font-family:var(--font-ui);font-size:13px;font-weight:600;cursor:pointer;
+  background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);
+  border-radius:7px;padding:8px 13px;white-space:nowrap;
+}
+button.ghost{background:transparent;color:var(--accent)}
+button.quiet{background:transparent;color:var(--muted);border-color:var(--line)}
+button.sm{font-size:12px;padding:5px 9px}
+button[disabled]{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--panel2)}
+.seg button{border:none;border-radius:0;background:transparent;color:var(--muted);padding:7px 12px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.seg button + button{border-left:1px solid var(--line)}
+
+/* ---- tabs ---- */
+nav.tabs{display:flex;gap:2px;margin:18px 0 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{
+  background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);
+  padding:9px 13px;font-weight:600;font-size:13.5px;border-radius:0;white-space:nowrap;
+}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .cnt{font-family:var(--font-mono);font-size:11px;color:var(--faint);margin-left:5px}
+.tabpanel{padding-top:15px}
+
+/* ---- sequence track ---- */
+.track{overflow-x:auto;padding-bottom:6px}
+.seqline{display:flex;align-items:baseline;gap:9px;font-family:var(--font-mono);font-size:14px}
+.seqline + .seqline{margin-top:3px}
+.coord{color:var(--faint);font-size:10.5px;min-width:6ch;text-align:right;flex:none;font-variant-numeric:tabular-nums;user-select:none}
+.bases{display:flex}
+.base{
+  width:1.16ch;text-align:center;cursor:pointer;border:none;background:none;padding:1px 0;
+  font-family:var(--font-mono);font-size:14px;color:var(--ink);border-radius:2px;line-height:1.5;
+}
+.base.sep{margin-right:.5ch}
+.base.inwin{background:var(--win)}
+.base.inpeak{background:var(--peak)}
+.base.isbys{color:var(--bystander);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.base.istarget{background:var(--target);color:#fff;font-weight:600}
+.base.codonalt{opacity:.6}
+.base.editable{box-shadow:inset 0 -2px 0 var(--accent-soft)}
+.base.hovertarget{outline:2px solid var(--accent);outline-offset:1px;border-radius:2px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.legend span{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+
+/* ---- guide cards ---- */
+.guide{border:1px solid var(--line);border-radius:var(--r);padding:13px;background:var(--panel);display:flex;flex-direction:column;gap:9px}
+.guide + .guide{margin-top:10px}
+.guide.top{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ghead{display:flex;flex-wrap:wrap;gap:7px;align-items:baseline;justify-content:space-between}
+.ename{font-weight:600;font-size:14.5px}
+.ename .gen{font-weight:400;color:var(--faint);font-size:11.5px;margin-left:6px;letter-spacing:.04em;text-transform:uppercase}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+.pill.good{color:var(--ok);border-color:var(--ok)}
+.pill.warn{color:var(--bystander);border-color:var(--bystander)}
+.pill.bad{color:var(--danger);border-color:var(--danger)}
+.pill.score{font-family:var(--font-mono);background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.spacer{font-family:var(--font-mono);font-size:14.5px;letter-spacing:.07em;word-break:break-all;line-height:1.7}
+.spacer .pam{color:var(--faint)}
+.spacer mark{background:var(--target);color:#fff;border-radius:2px;padding:0 1px}
+.spacer .b{color:var(--bystander);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.ruler{font-family:var(--font-mono);font-size:9.5px;color:var(--faint);letter-spacing:.07em;line-height:1;margin-top:-4px;word-break:break-all}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px 15px;font-size:13px}
+.meta div span.k{color:var(--faint);display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:600}
+.note{font-size:12.5px;color:var(--muted);border-left:2px solid var(--line);padding-left:9px;line-height:1.55}
+.note strong{color:var(--danger)}
+.gactions{display:flex;gap:6px;flex-wrap:wrap}
+details.why{font-size:12.5px}
+details.why summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase}
+.why table{margin-top:7px;font-size:12px}
+.why td{padding:3px 8px 3px 0;border:none}
+.why td.v{font-family:var(--font-mono);text-align:right;width:52px}
+.why td.v.pos{color:var(--ok)}
+.why td.v.neg{color:var(--danger)}
+
+/* ---- tables ---- */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+thead th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--panel2);position:sticky;top:0;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--panel2)}
+td.num,th.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.mono{font-family:var(--font-mono);letter-spacing:.03em}
+
+/* ---- misc ---- */
+.empty{padding:26px 18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r);font-size:13.5px;line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:11px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:13px}
+.stat .n{font-family:var(--font-mono);font-size:25px;font-weight:600;line-height:1.15;letter-spacing:-.02em}
+.stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-top:3px}
+.scanstats{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:13px}
+.scanstats div{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 12px;min-width:112px}
+.scanstats span{display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.scanstats b{font-family:var(--font-mono);font-size:17px;font-weight:600}
+.scantable tbody tr{cursor:pointer}
+.tag-nonsense{color:var(--danger);font-weight:600}
+.tag-stoploss{color:var(--danger)}
+.tag-missense{color:var(--bystander)}
+.tag-silent{color:var(--muted)}
+.warnbox{border:1px solid var(--bystander);border-left:3px solid var(--bystander);background:var(--panel2);border-radius:7px;padding:12px 14px;font-size:13px;line-height:1.55}
+.bar{display:flex;flex-wrap:wrap;gap:9px;align-items:flex-end;padding:11px 13px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);margin-bottom:13px}
+.bar .field{flex:0 1 auto}
+.bar select{min-width:120px;font-size:12px;padding:6px 8px}
+.chk{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);cursor:pointer;text-transform:none;letter-spacing:0;font-weight:500}
+.chk input{width:auto;margin:0;accent-color:var(--accent)}
+.banner{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--panel2);border-radius:7px;padding:10px 12px;font-size:12.5px;color:var(--muted);line-height:1.55}
+.banner.warn{border-left-color:var(--bystander)}
+.banner.bad{border-left-color:var(--danger)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0));background:var(--ink);color:var(--bg);padding:9px 17px;border-radius:99px;font-size:13px;font-weight:600;z-index:50;box-shadow:0 4px 20px rgba(0,0,0,.25);max-width:88vw;text-align:center}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.srow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line)}
+.refs{font-size:12px;color:var(--muted);line-height:1.6}
+.refs li{margin-bottom:4px}
+.scroll-y{max-height:420px;overflow-y:auto}
+@media (max-width:620px){
+  .meta{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+  .bar .field{flex:1 1 130px}
+  .seqline{font-size:13px}
+  .base{font-size:13px}
+}
+@media print{
+  nav.tabs,.toolbtns,.bar,.gactions,button{display:none!important}
+  body{background:#fff}
+  .tabpanel{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="brandline">
+    <p class="eyebrow">Base editing &middot; adenine and cytosine guide design</p>
+    <h1>BEmodel</h1>
+    <p class="sub">Model variants with base editors &mdash; any sequence, any organism. Pick a base to change &mdash; by clicking it, by genome coordinate, or a whole list at once &mdash; and get every sgRNA that places it inside a published editing window, with bystanders, codon consequences and a scored ranking.</p>
+  </div>
+  <div class="toolbtns">
+    <button id="themeBtn" class="quiet sm" title="Switch light/dark">Theme</button>
+    <button id="exampleBtn" class="ghost sm">Load example</button>
+  </div>
+</header>
+
+<!-- ============ INPUT ============ -->
+<section class="panel" aria-labelledby="inlab">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <div class="field">
+      <span class="lab" id="inlab">Input mode</span>
+      <div class="seg" role="group" aria-labelledby="inlab">
+        <button type="button" data-mode="seq" aria-pressed="true">Sequence</button>
+        <button type="button" data-mode="coord" aria-pressed="false">Coordinate</button>
+        <button type="button" data-mode="batch" aria-pressed="false">Batch</button>
+      </div>
+    </div>
+    <div class="row" style="gap:11px">
+      <div class="field">
+        <label for="famSel">Edit to make</label>
+        <select id="famSel">
+          <option value="ABE">A&rarr;G / T&rarr;C &mdash; adenine</option>
+          <option value="CBE">C&rarr;T / G&rarr;A &mdash; cytosine</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="genomeSel">Genome</label>
+        <select id="genomeSel"></select>
+      </div>
+      <div class="field">
+        <label for="setSel">Editor set</label>
+        <select id="setSel">
+          <option value="all">All editors</option>
+          <option value="umax">Umax family &mdash; zebrafish</option>
+          <option value="generic">Standard editors &mdash; mammalian cells</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- sequence mode -->
+  <div id="paneSeq">
+    <div class="field grow">
+      <label for="seqIn">Target sequence, sense strand 5&prime;&rarr;3&prime;</label>
+      <textarea id="seqIn" spellcheck="false" placeholder="Paste DNA. FASTA headers, digits and whitespace are ignored. You can also mark the edit inline, e.g. ...GAC[C>T]GATTC..."></textarea>
+    </div>
+    <div class="row" style="margin-top:11px">
+      <div class="field">
+        <label for="frameSel">Reading frame</label>
+        <select id="frameSel">
+          <option value="-1">Not coding / unknown</option>
+          <option value="0">Codon 1 starts at base 1</option>
+          <option value="1">Codon 1 starts at base 2</option>
+          <option value="2">Codon 1 starts at base 3</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="posIn">Jump to base</label>
+        <input type="text" id="posIn" inputmode="numeric" placeholder="e.g. 19" style="width:118px">
+      </div>
+      <p class="hint tight" style="flex:1 1 280px;margin-bottom:2px">
+        Pick any base and the editor family follows it: an A or T switches to the adenine editors, a C or G to the cytosine ones. The guide strand is chosen for you too \u2014 an A or C is edited by a sense-strand guide, a T or G by an antisense guide.
+      </p>
+    </div>
+  </div>
+
+  <!-- coordinate mode -->
+  <div id="paneCoord" hidden>
+    <div class="row">
+      <div class="field">
+        <label for="chrIn">Chromosome</label>
+        <input type="text" id="chrIn" placeholder="19" style="width:96px">
+      </div>
+      <div class="field">
+        <label for="bpIn">Position (1-based)</label>
+        <input type="text" id="bpIn" inputmode="numeric" placeholder="1234567" style="width:142px">
+      </div>
+      <div class="field">
+        <label for="dirSel">Direction</label>
+        <select id="dirSel">
+          <option value="A>G">A &rarr; G</option>
+          <option value="T>C">T &rarr; C</option>
+          <option value="C>T">C &rarr; T</option>
+          <option value="G>A">G &rarr; A</option>
+        </select>
+      </div>
+      <div class="field">
+        <span class="lab">Assembly</span>
+        <span id="asmShow" class="hint" style="font-family:var(--font-mono);padding:8px 0"></span>
+      </div>
+      <button id="fetchBtn">Fetch region</button>
+    </div>
+    <p class="hint" style="margin-top:10px">
+      Pulls 120&nbsp;bp around the position from the Ensembl REST API, then runs the same analysis as sequence mode.
+      <strong>In a published artifact this needs the data endpoint above</strong>, because the page cannot call
+      <code>rest.ensembl.org</code> directly. Without one, paste the region in Sequence mode instead &mdash; nothing else differs.
+    </p>
+    <div id="coordMsg" style="margin-top:10px"></div>
+  </div>
+
+  <!-- batch mode -->
+  <div id="paneBatch" hidden>
+    <div class="field grow">
+      <label for="batchIn">One target per line</label>
+      <textarea id="batchIn" class="plain" spellcheck="false" style="min-height:124px" placeholder="name&#9;sequence-with-[C>T]-marker&#9;frame
+tp53_R143X&#9;ATGGCA...GAC[C>T]GATTC...&#9;0
+Or tab/comma separated: name, sequence, edit, position, frame"></textarea>
+    </div>
+    <div class="row" style="margin-top:11px">
+      <button id="runBatch">Run batch</button>
+      <button id="batchFileBtn" class="ghost">Upload TSV/CSV</button>
+      <input type="file" id="batchFile" accept=".tsv,.csv,.txt" hidden>
+      <button id="templateBtn" class="quiet">Download template</button>
+      <button id="batchExample" class="quiet">Load batch example</button>
+    </div>
+    <p class="hint" style="margin-top:10px">
+      Accepted per row: <code>name</code>, <code>sequence</code>, and either an inline <code>[X&gt;Y]</code> marker or explicit <code>edit</code> (<code>A&gt;G</code>) plus 1-based <code>position</code>.
+      An optional final column gives the reading frame (<code>0</code>, <code>1</code>, <code>2</code>, or blank for non-coding).
+      A header line is detected and skipped.
+    </p>
+    <div id="batchMsg" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<section class="panel" style="margin-top:13px">
+  <details id="epBox">
+    <summary>Data endpoint &mdash; required for coordinate lookup and off-target search</summary>
+    <p class="hint" style="margin:10px 0 0">
+      A published page here cannot open a connection to an outside host, so both features need a small endpoint of your own that
+      forwards the request and adds the CORS header. It needs no genome and no index. Leave this blank if you are serving this page
+      from your own site or opening it as a local file, in which case the public hosts are called directly.
+      The exact contract and a ready-to-paste proxy are under <strong>Method &amp; limits</strong>.
+    </p>
+    <div class="row" style="margin-top:11px">
+      <div class="field grow">
+        <label for="epIn">Base URL</label>
+        <input type="text" id="epIn" placeholder="https://umax-proxy.yourname.workers.dev" spellcheck="false">
+      </div>
+      <button id="epSave">Save</button>
+      <button id="epClear" class="quiet">Clear</button>
+    </div>
+    <div id="epMsg" style="margin-top:10px"></div>
+  </details>
+</section>
+
+<div id="genomeNote" hidden style="margin-top:13px"></div>
+
+<section class="panel" id="seqPanel" style="margin-top:13px">
+    <div class="row" style="justify-content:space-between;margin-bottom:11px">
+      <p class="eyebrow">Sequence &mdash; hover to preview, click to select</p>
+      <div class="row" style="gap:7px">
+        <div class="field">
+          <label for="mapGuide">Overlay guide</label>
+          <select id="mapGuide" style="min-width:210px"></select>
+        </div>
+      </div>
+    </div>
+    <div class="track" id="track"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--target)"></i> target base</span>
+      <span><i class="sw" style="background:var(--peak)"></i> peak window</span>
+      <span><i class="sw" style="background:var(--win)"></i> full window</span>
+      <span><i class="sw" style="background:var(--bystander)"></i> bystander</span>
+      <span><i class="sw" style="background:var(--accent-soft)"></i> edited by the current family</span>
+    </div>
+    <div id="aaLine" class="hint" style="margin-top:12px"></div>
+</section>
+
+<!-- ============ TABS ============ -->
+<nav class="tabs" role="tablist" aria-label="Views">
+  <button class="tab" role="tab" id="t-guides"  aria-controls="p-guides"  aria-selected="true">Guides <span class="cnt" id="cntGuides"></span></button>
+  <button class="tab" role="tab" id="t-scan"    aria-controls="p-scan"    aria-selected="false">Scan <span class="cnt" id="cntScan"></span></button>
+  <button class="tab" role="tab" id="t-table"   aria-controls="p-table"   aria-selected="false">Table</button>
+  <button class="tab" role="tab" id="t-batch"   aria-controls="p-batchres" aria-selected="false">Batch results <span class="cnt" id="cntBatch"></span></button>
+  <button class="tab" role="tab" id="t-editors" aria-controls="p-editors" aria-selected="false">Editors <span class="cnt" id="cntEd"></span></button>
+  <button class="tab" role="tab" id="t-summary" aria-controls="p-summary" aria-selected="false">Summary</button>
+  <button class="tab" role="tab" id="t-help"    aria-controls="p-help"    aria-selected="false">Method &amp; limits</button>
+</nav>
+
+<!-- GUIDES -->
+<section class="tabpanel" id="p-guides" role="tabpanel" aria-labelledby="t-guides">
+  <div class="bar">
+    <div class="field">
+      <label for="fPam">PAM</label>
+      <select id="fPam"><option value="all">Any</option><option value="ngg">NGG only</option><option value="relaxed">Relaxed PAM only</option></select>
+    </div>
+    <div class="field">
+      <label for="fBys">Bystanders</label>
+      <select id="fBys"><option value="all">Any</option><option value="0">None in window</option><option value="le1">At most 1</option><option value="silent">None, or silent only</option></select>
+    </div>
+    <div class="field">
+      <label for="fPrec">Editor type</label>
+      <select id="fPrec"><option value="all">Any</option><option value="precise">Precision editors</option><option value="broad">Broad-window</option></select>
+    </div>
+    <div class="field">
+      <label for="fGc">GC content</label>
+      <select id="fGc"><option value="all">Any</option><option value="2075">20&ndash;75%</option><option value="3570">35&ndash;70%</option></select>
+    </div>
+    <div class="field">
+      <label for="fScore">Min score</label>
+      <select id="fScore"><option value="all">Any</option><option value="30">30 or more</option><option value="50">50 or more</option><option value="70">70 or more</option></select>
+    </div>
+    <div class="field">
+      <label for="fPos">Window position</label>
+      <select id="fPos"><option value="all">Any</option><option value="peak">Peak only</option></select>
+    </div>
+    <div class="field">
+      <label for="fSort">Sort</label>
+      <select id="fSort"><option value="score">Score</option><option value="bys">Fewest bystanders</option><option value="pos">Window position</option><option value="name">Editor name</option></select>
+    </div>
+    <div class="field" style="align-self:flex-end">
+      <label class="chk"><input type="checkbox" id="fHomo"> Exclude TTTT / homopolymer&nbsp;&ge;4</label>
+    </div>
+    <div class="field" style="align-self:flex-end">
+      <label class="chk"><input type="checkbox" id="fCondense"> Condense (best per editor)</label>
+    </div>
+    <div class="field" style="margin-left:auto;align-self:flex-end">
+      <div class="srow">
+        <button id="copyTsv" class="ghost sm">Copy TSV</button>
+        <button id="dlTsv" class="ghost sm">Download</button>
+      </div>
+    </div>
+  </div>
+  <div class="bar" style="margin-top:-4px">
+    <span class="lab" style="align-self:center">Off-target search <span id="otGenome" style="text-transform:none;letter-spacing:0"></span></span>
+    <div class="field">
+      <label for="otK">Max mismatches</label>
+      <select id="otK"><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option></select>
+    </div>
+    <div class="field" style="align-self:flex-end">
+      <label class="chk"><input type="checkbox" id="otPrimary" checked> Primary chromosomes only</label>
+    </div>
+    <div class="field" style="align-self:flex-end">
+      <button id="otAll" class="ghost sm">Check all shown</button>
+    </div>
+    <div class="field" style="align-self:center;margin-left:auto">
+      <span id="otStatus" class="hint"></span>
+    </div>
+  </div>
+  <div id="targetLine" class="banner" style="margin-bottom:12px"></div>
+  <div id="guides"></div>
+</section>
+
+<!-- SCAN -->
+<section class="tabpanel" id="p-scan" role="tabpanel" aria-labelledby="t-scan" hidden>
+  <div class="bar">
+    <div class="field">
+      <span class="lab">Scan for</span>
+      <div class="srow" style="padding-top:4px">
+        <label class="chk"><input type="checkbox" id="scanABE" checked> A&rarr;G / T&rarr;C</label>
+        <label class="chk"><input type="checkbox" id="scanCBE" checked> C&rarr;T / G&rarr;A</label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="scanCons">Consequence</label>
+      <select id="scanCons">
+        <option value="any">Any</option>
+        <option value="nonsense">Premature stop</option>
+        <option value="missense">Missense</option>
+        <option value="silent">Silent</option>
+        <option value="stoploss">Stop lost</option>
+      </select>
+    </div>
+    <div class="field" style="margin-left:auto;align-self:flex-end">
+      <div class="srow">
+        <button id="scanCopy" class="ghost sm">Copy TSV</button>
+        <button id="scanDl" class="ghost sm">Download</button>
+      </div>
+    </div>
+  </div>
+  <div id="scanresults"></div>
+</section>
+
+<!-- MAP -->
+
+<!-- TABLE -->
+<section class="tabpanel" id="p-table" role="tabpanel" aria-labelledby="t-table" hidden>
+  <div id="tableBox"></div>
+</section>
+
+<!-- BATCH RESULTS -->
+<section class="tabpanel" id="p-batchres" role="tabpanel" aria-labelledby="t-batch" hidden>
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <p class="eyebrow" style="align-self:center">Best guide per target</p>
+    <div class="srow">
+      <label class="chk"><input type="checkbox" id="bAllRows"> Show all guides, not just the best</label>
+      <button id="bCopy" class="ghost sm">Copy TSV</button>
+      <button id="bDl" class="ghost sm">Download</button>
+    </div>
+  </div>
+  <div id="batchBox"></div>
+</section>
+
+<!-- EDITORS -->
+<section class="tabpanel" id="p-editors" role="tabpanel" aria-labelledby="t-editors" hidden>
+  <div class="panel" style="margin-bottom:13px">
+    <h2>Add a custom editor</h2>
+    <p class="hint" style="margin:0 0 11px">Define your own window and PAM. Positions count from the PAM-distal end of a 20-nt protospacer, with the PAM at 21&ndash;23. Custom editors are kept for this browser only.</p>
+    <div class="row">
+      <div class="field"><label for="cName">Name</label><input type="text" id="cName" placeholder="my-ABE" style="width:150px"></div>
+      <div class="field"><label for="cFam">Family</label><select id="cFam"><option value="ABE">ABE (A&rarr;G)</option><option value="CBE">CBE (C&rarr;T)</option></select></div>
+      <div class="field"><label for="cPam">PAM</label><input type="text" id="cPam" placeholder="NGG" style="width:92px"></div>
+      <div class="field"><label for="cW1">Window from</label><input type="text" id="cW1" inputmode="numeric" placeholder="4" style="width:78px"></div>
+      <div class="field"><label for="cW2">to</label><input type="text" id="cW2" inputmode="numeric" placeholder="8" style="width:78px"></div>
+      <div class="field"><label for="cP1">Peak from</label><input type="text" id="cP1" inputmode="numeric" placeholder="5" style="width:78px"></div>
+      <div class="field"><label for="cP2">to</label><input type="text" id="cP2" inputmode="numeric" placeholder="7" style="width:78px"></div>
+      <button id="cAdd">Add editor</button>
+      <button id="cClear" class="quiet">Remove all custom</button>
+    </div>
+    <p class="hint" style="margin-top:9px">PAM accepts IUPAC codes: <code>N R Y S W K M</code> plus <code>A C G T</code>. Example: <code>NGN</code>, <code>NRN</code>, <code>NNGRRT</code>.</p>
+    <div id="cMsg" style="margin-top:10px"></div>
+  </div>
+  <div id="editorBox"></div>
+</section>
+
+<!-- SUMMARY -->
+<section class="tabpanel" id="p-summary" role="tabpanel" aria-labelledby="t-summary" hidden>
+  <div id="summaryBox"></div>
+</section>
+
+<!-- HELP -->
+<section class="tabpanel" id="p-help" role="tabpanel" aria-labelledby="t-help" hidden>
+  <div class="panel">
+    <h2>How a guide is found</h2>
+    <p class="hint" style="margin-top:6px">
+      For the base you select, the tool decides which strand carries the editable nucleotide &mdash; an A or C on the sense strand, a T or G meaning the A or C sits on the antisense strand.
+      It then slides a 20-nt protospacer so that the base lands on each position of each editor's published window in turn, and keeps every placement whose PAM matches.
+      Bystanders are the other copies of the same editable base that fall inside the same window.
+      If you give a reading frame, every edit &mdash; target and bystanders together &mdash; is applied to the sequence and the resulting codons are translated, so the reported protein consequence is the combined outcome rather than the target alone.
+    </p>
+  </div>
+  <div class="panel">
+    <h2>Scoring</h2>
+    <p class="hint" style="margin-top:6px">
+      The score is a triage heuristic, not a trained efficiency prediction. Every card shows its own breakdown under &ldquo;Why this score&rdquo;.
+      It rewards a target in the peak of the window and an NGG PAM, penalises bystanders &mdash; less so when they are silent in your frame &mdash; and penalises extreme GC and a <code>TTTT</code> that would terminate Pol&nbsp;III transcription of a U6-driven sgRNA.
+      Both Umax papers are explicit that locus behaviour varies, so test several candidates in parallel rather than only the top-ranked one.
+    </p>
+  </div>
+  <div class="panel">
+    <h2>What this tool does not do</h2>
+    <p class="hint" style="margin-top:6px">
+      <strong style="color:var(--ink)">Off-target search needs an endpoint.</strong> The search itself is built in and described below, but a published page cannot reach the host that serves it, so it needs a small proxy of your own. Without one, each guide card still links out to CRISPOR with the spacer filled in; the Umax papers used CRISPOR or Cas-OFFinder against <em>Danio rerio</em> GRCz11/danRer11, allowing up to four mismatches, then amplicon-sequenced the top three sites.
+    </p>
+    <p class="hint" style="margin-top:9px">
+      <strong style="color:var(--ink)">No efficiency prediction.</strong> BE-Hive and DeepBE are trained models, fitted on particular editors in particular cell types, so their numbers do not transfer to an arbitrary editor and organism.
+    </p>
+    <p class="hint" style="margin-top:9px">
+      <strong style="color:var(--ink)">No annotation.</strong> Splice sites, exon boundaries and regulatory elements are not known to the page; the reading frame is whatever you declare. Check a splice-donor or acceptor edit against the gene model yourself.
+    </p>
+    <p class="hint" style="margin-top:9px">
+      <strong style="color:var(--ink)">Every window was measured in some particular system.</strong> The Umax profiles were measured in zebrafish embryos, the standard profiles in mammalian cell culture. A window does not necessarily transfer between organisms, so each editor carries its provenance, and choosing a genome of a different kind from an editor's own costs that editor a few points in the ranking.
+      Some are marked <em>approx</em> in the Editors tab because their source reports a window width rather than a position range; the Editors tab explains each marker. Profiles whose window could not be traced to a primary source are not carried here at all &mdash; add them yourself as a custom editor if you need them.
+    </p>
+  </div>
+  <div class="panel">
+    <h2>Off-target search, and the endpoint it needs</h2>
+    <p class="hint" style="margin-top:6px">
+      Off-target search queries <a href="https://gggenome.dbcls.jp/" target="_blank" rel="noopener">GGGenome</a> for the spacer
+      against the genome you select, with up to five mismatches, then does the part a plain sequence search cannot: it reads the PAM flanking each
+      hit, discards every hit whose PAM this editor cannot use, and places the editor&rsquo;s window on the surviving off-target
+      protospacers to see which contain an editable base. A hit failing either test can be bound but not edited. That is the number
+      worth acting on, and it is why this is not simply a link to a generic off-target tool.
+    </p>
+    <p class="hint" style="margin-top:9px">
+      <strong style="color:var(--ink)">A published page here cannot call either host.</strong> The artifact platform permits no
+      outbound connection to a third-party host and offers no capability that grants one, so both the off-target search and the
+      coordinate lookup need a small endpoint of your own. It forwards the request and adds the CORS header; it needs no genome,
+      no index and no compute. Set its base URL at the top of the page. Served from your own site, or opened as a local file, the
+      page calls the public hosts directly and needs nothing.
+    </p>
+    <h3 style="margin-top:15px">What the endpoint must forward</h3>
+    <div class="tablewrap" style="margin-top:8px"><table><thead><tr>
+      <th>Request to your endpoint</th><th>Forward to</th>
+    </tr></thead><tbody>
+      <tr><td class="mono">/gggenome/&hellip;</td><td class="mono">https://gggenome.dbcls.jp/&hellip;</td></tr>
+      <tr><td class="mono">/ensembl/&hellip;</td><td class="mono">https://rest.ensembl.org/&hellip;</td></tr>
+      <tr><td class="mono">/ncbi-datasets/&hellip;</td><td class="mono">https://api.ncbi.nlm.nih.gov/datasets/v2alpha/&hellip;</td></tr>
+      <tr><td class="mono">/ncbi-eutils/&hellip;</td><td class="mono">https://eutils.ncbi.nlm.nih.gov/entrez/eutils/&hellip;</td></tr>
+    </tbody></table></div>
+    <p class="hint" style="margin-top:9px">
+      The two NCBI paths are needed only for an assembly Ensembl does not serve, such as GRCz12tu. The first resolves a
+      chromosome number to its RefSeq accession from NCBI&rsquo;s own sequence report, cached after the first call; the
+      second fetches the region. Accessions are read at run time rather than built into the page, because a wrong one would
+      return the wrong chromosome with nothing to show that anything had gone astray.
+    </p>
+    <p class="hint" style="margin-top:9px">
+      Pass the remaining path and any query string through unchanged, and return the body with
+      <code>Access-Control-Allow-Origin</code> set. A Cloudflare Worker does the whole job, free, on a stable HTTPS URL:
+    </p>
+    <pre style="background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:12px;overflow-x:auto;font-family:var(--font-mono);font-size:11.5px;line-height:1.55;margin-top:8px">export default {
+  async fetch(req) {
+    const cors = {
+      &quot;Access-Control-Allow-Origin&quot;: &quot;*&quot;,
+      &quot;Access-Control-Allow-Headers&quot;: &quot;Accept, Content-Type&quot;
+    };
+    if (req.method === &quot;OPTIONS&quot;) return new Response(null, { headers: cors });
+
+    const u = new URL(req.url);
+    const routes = [
+      [&quot;/gggenome/&quot;,      &quot;https://gggenome.dbcls.jp/&quot;],
+      [&quot;/ensembl/&quot;,       &quot;https://rest.ensembl.org/&quot;],
+      [&quot;/ncbi-datasets/&quot;, &quot;https://api.ncbi.nlm.nih.gov/datasets/v2alpha/&quot;],
+      [&quot;/ncbi-eutils/&quot;,   &quot;https://eutils.ncbi.nlm.nih.gov/entrez/eutils/&quot;]
+    ];
+    let target = null;
+    for (const [prefix, base] of routes) {
+      if (u.pathname.startsWith(prefix)) {
+        target = base + u.pathname.slice(prefix.length);
+        break;
+      }
+    }
+    if (!target) return new Response(&quot;not found&quot;, { status: 404, headers: cors });
+
+    const r = await fetch(target + u.search, {
+      headers: { Accept: req.headers.get(&quot;Accept&quot;) || &quot;*/*&quot; }
+    });
+    const h = new Headers(cors);
+    h.set(&quot;Content-Type&quot;, r.headers.get(&quot;Content-Type&quot;) || &quot;text/plain&quot;);
+    return new Response(r.body, { status: r.status, headers: h });
+  }
+};</pre>
+    <p class="hint" style="margin-top:9px">
+      Be a considerate client: GGGenome is a shared public service run by DBCLS and states no rate limit, so
+      &ldquo;Check all shown&rdquo; spaces its requests about a second apart and results are cached per spacer. For a tool with real
+      traffic, cache properly and talk to the maintainers before sending volume.
+    </p>
+  </div>
+  <div class="panel">
+    <h2>Which assembly the genome features use</h2>
+    <p class="hint" style="margin-top:6px">
+      Coordinate lookup and off-target search are only as current as the services behind them, and for some species those lag
+      the reference. Zebrafish is the clearest case: GRCz11 dates from 2017 and has been replaced by
+      <strong style="color:var(--ink)">GRCz12tu</strong> and <strong style="color:var(--ink)">GRCz13ab</strong>, with ZFIN now
+      annotating on GRCz12tu &mdash; but Ensembl&rsquo;s REST service still returns GRCz11 as the default for
+      <em>Danio rerio</em>, and GGGenome carries no GRCz12 or GRCz13 database. Mouse is the same story: GGGenome carries mm10
+      (GRCm38), not GRCm39. The assembly in use is named in the genome selector and beside the coordinate box, and picking a
+      superseded one says so.
+    </p>
+    <p class="hint" style="margin-top:9px">
+      This matters because coordinates do not transfer between assemblies. A position taken from GRCz12tu and typed into
+      coordinate mode fetches the wrong piece of GRCz11. The reference-base check catches many such cases but not all, since
+      the base at an unrelated locus happens to match about a quarter of the time.
+      <strong style="color:var(--ink)">Sequence mode has no such problem:</strong> a pasted region belongs to no assembly, so
+      a locus taken from GRCz12tu can be designed against here normally. Only off-target search would still be looking at GRCz11.
+    </p>
+  </div>
+  <div class="panel">
+    <h2>Window conventions</h2>
+    <p class="hint" style="margin-top:6px">
+      Positions are counted from the PAM-distal end of the 20-nt protospacer, position 1 being the 5&prime; end and the PAM occupying 21&ndash;23. This is the convention used throughout the base editing literature.
+      A &ldquo;peak&rdquo; range is where published data show the highest conversion; the full window is where conversion is detectable. A profile marked <em>broad</em> edits across a wide stretch and will tend to produce bystanders; one marked <em>precision</em> trades activity for a narrow window.
+    </p>
+  </div>
+  <footer>
+    <h3>Sources</h3>
+    <ul class="refs">
+      <li>Qin, Liang, Lin <em>et al.</em> ABE-ultramax for high-efficiency biallelic adenine base editing in zebrafish. <em>Nat Commun</em> 15, 5613 (2024). <a href="https://doi.org/10.1038/s41467-024-49943-1" target="_blank" rel="noopener">doi:10.1038/s41467-024-49943-1</a></li>
+      <li>Qin, Lin, Zhang <em>et al.</em> High-efficiency TadA cytosine base editors for precise modelling of human disease variants. <em>Nat Biomed Eng</em> (2026). <a href="https://doi.org/10.1038/s41551-025-01607-1" target="_blank" rel="noopener">doi:10.1038/s41551-025-01607-1</a></li>
+      <li>Komor <em>et al.</em> Programmable editing of a target base in genomic DNA without double-stranded DNA cleavage. <em>Nature</em> 533, 420 (2016). <a href="https://doi.org/10.1038/nature17946" target="_blank" rel="noopener">doi:10.1038/nature17946</a></li>
+      <li>Gaudelli <em>et al.</em> Programmable base editing of A&bull;T to G&bull;C in genomic DNA without DNA cleavage. <em>Nature</em> 551, 464 (2017). <a href="https://doi.org/10.1038/nature24644" target="_blank" rel="noopener">doi:10.1038/nature24644</a></li>
+      <li>Koblan <em>et al.</em> Improving cytidine and adenine base editors by expression optimization and ancestral reconstruction. <em>Nat Biotechnol</em> 36, 843 (2018). <a href="https://doi.org/10.1038/nbt.4172" target="_blank" rel="noopener">doi:10.1038/nbt.4172</a></li>
+      <li>Gehrke <em>et al.</em> An APOBEC3A-Cas9 base editor with minimized bystander and off-target activities. <em>Nat Biotechnol</em> 36, 977 (2018). <a href="https://doi.org/10.1038/nbt.4199" target="_blank" rel="noopener">doi:10.1038/nbt.4199</a></li>
+      <li>Thuronyi <em>et al.</em> Continuous evolution of base editors with expanded target compatibility and improved activity. <em>Nat Biotechnol</em> 37, 1070 (2019). <a href="https://doi.org/10.1038/s41587-019-0193-0" target="_blank" rel="noopener">doi:10.1038/s41587-019-0193-0</a></li>
+      <li>Richter <em>et al.</em> Phage-assisted evolution of an adenine base editor with improved Cas domain compatibility and activity. <em>Nat Biotechnol</em> 38, 883 (2020). <a href="https://doi.org/10.1038/s41587-020-0453-z" target="_blank" rel="noopener">doi:10.1038/s41587-020-0453-z</a></li>
+      <li>Walton <em>et al.</em> Unconstrained genome targeting with near-PAMless engineered CRISPR-Cas9 variants. <em>Science</em> 368, 290 (2020). <a href="https://doi.org/10.1126/science.aba8853" target="_blank" rel="noopener">doi:10.1126/science.aba8853</a></li>
+      <li>Nishimasu <em>et al.</em> Engineered CRISPR-Cas9 nuclease with expanded targeting space. <em>Science</em> 361, 1259 (2018). <a href="https://doi.org/10.1126/science.aas9129" target="_blank" rel="noopener">doi:10.1126/science.aas9129</a></li>
+      <li>Rees &amp; Liu. Base editing: precision chemistry on the genome and transcriptome of living cells. <em>Nat Rev Genet</em> 19, 770&ndash;788 (2018). <a href="https://doi.org/10.1038/s41576-018-0059-1" target="_blank" rel="noopener">doi:10.1038/s41576-018-0059-1</a> &mdash; source for the ABE7.10 window of 4&ndash;7.</li>
+    </ul>
+    <p class="hint" style="margin-top:12px">Research tool. Window placement and PAM rules are taken from the published selection strategies; ranking is a heuristic for triaging candidates.</p>
+  </footer>
+</section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===================== editor library ===================== */
+/* win/peak: protospacer positions, 1 = PAM-distal end, PAM at 21-23.
+   kind: 'std' | 'precise' | 'broad'   ctx: optional sequence-context note */
+var UMAX = [
+ {id:"ABE-Umax",            fam:"ABE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[3,9],   peak:[4,8],   kind:"std",
+  use:"First choice at NGG sites. Highest efficiency, low indels."},
+ {id:"ABE-Umax-ex1",        fam:"ABE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[4,12],  peak:[4,8],   kind:"broad",
+  use:"Target adenine sits past position 9 but before 12."},
+ {id:"ABE-Umax-ex2",        fam:"ABE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[8,16],  peak:[12,15], kind:"broad",
+  use:"PAM-proximal adenines. Used for the cdh23 splice donor at position 12."},
+ {id:"ABE-Umax-rest1",      fam:"ABE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[5,6],   peak:[5,6],   kind:"precise",
+  use:"Bystander adenines must be avoided. Retains ~55% of ABE-Umax activity."},
+ {id:"ABE-Umax-ex1-rest1",  fam:"ABE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[4,6],   peak:[4,6],   kind:"precise",
+  use:"Narrow window shifted one base earlier than rest1."},
+ {id:"ABE-Umax-ex2-rest1",  fam:"ABE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[12,15], peak:[12,15], kind:"precise",
+  use:"Precise editing deep in the PAM-proximal half."},
+ {id:"ABE-Umax-SpRY",       fam:"ABE", org:"zebrafish", cas:"SpRY",    pam:"NNN", win:[3,9],   peak:[4,8],   kind:"std",
+  use:"No GG motif available. PAM preference measured in zebrafish: NGN > NAN > NYN. Test several guides."},
+ {id:"ABE-Umax-nanos1",     fam:"ABE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[3,9],   peak:[4,8],   kind:"std",
+  use:"Carries the nanos1 3'UTR for germline-restricted editing; same window and PAM as ABE-Umax. Pick it when biallelic F0 editing would be lethal."},
+
+ {id:"TCBE-Umax",           fam:"CBE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[4,10],  peak:[4,8],   kind:"std",
+  use:"First choice at NGG sites. Up to 89% editing, no sequence-context bias."},
+ {id:"TCBE-Umax-ex1",       fam:"CBE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[3,12],  peak:[4,10],  kind:"broad",
+  use:"Top pick when indels are a worry: roughly a quarter of TCBE-Umax indel levels."},
+ {id:"TCBE-Umax-ex2",       fam:"CBE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[4,16],  peak:[13,15], kind:"broad",
+  use:"PAM-proximal cytosines, peak activity at 13-15."},
+ {id:"TCBE-Umax2",          fam:"CBE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[4,10],  peak:[4,8],   kind:"std", demote:6,
+  use:"Rescue tool for loci TCBE-Umax edits poorly. Higher indels and off-target; not a default."},
+ {id:"TCBE-Umax-rest1",     fam:"CBE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[5,7],   peak:[5,7],   kind:"precise",
+  use:"Avoids editing at C4. Retains ~44% activity."},
+ {id:"TCBE-Umax-rest2",     fam:"CBE", org:"zebrafish", cas:"SpCas9",  pam:"NGG", win:[4,7],   peak:[4,7],   kind:"precise",
+  use:"Best precision editor overall: ~75% of TCBE-Umax activity, lowest bystander editing."},
+ {id:"TCBE-Umax-SpRY",      fam:"CBE", org:"zebrafish", cas:"SpRY",    pam:"NNN", win:[4,10],  peak:[4,8],   kind:"std",
+  use:"No G in the PAM. PAM preference measured in zebrafish: NAN > NYN."},
+ {id:"TCBE-Umax-SpG",       fam:"CBE", org:"zebrafish", cas:"SpG",     pam:"NGN", win:[4,10],  peak:[4,8],   kind:"std",
+  use:"NGN sites. Outperformed SpRY at the kras R26C NGA locus."},
+ {id:"TCBE-Umax-NG",        fam:"CBE", org:"zebrafish", cas:"Cas9-NG", pam:"NGN", win:[4,10],  peak:[4,8],   kind:"std",
+  use:"NGN sites. Outperformed SpRY at the kras E484K NGT locus."}
+];
+
+/* Editors characterised in mammalian cell culture. */
+var GENERIC = [
+ {id:"ABE7.10",             fam:"ABE", org:"mammal"    , cas:"SpCas9",  pam:"NGG", win:[4,7],   peak:[5,7],   kind:"precise", gen:1,
+  use:"The original ABE, and the narrowest of the ABEs: Richter 2020 and the Rees-Liu review both put its window at 4-7. Lower activity than the ABE8 series. Gaudelli 2017."},
+ {id:"ABEmax",              fam:"ABE", org:"mammal"    , cas:"SpCas9",  pam:"NGG", win:[4,7],   peak:[5,7],   kind:"precise", gen:1,
+  use:"Codon- and NLS-optimised ABE7.10, same 4-7 window with markedly higher activity. Koblan 2018."},
+ {id:"ABE8e",               fam:"ABE", org:"mammal"    , cas:"SpCas9",  pam:"NGG", win:[4,8],   peak:[5,7],   kind:"std", gen:1, spill:"9-14",
+  use:"Much higher activity and processivity than ABE7.10. Richter 2020 reports its window as consistent with the canonical cytosine editors, i.e. 4-8, with raised editing at the window edges and detectable editing out to position 14 \u2014 so bystanders beyond the window are possible."},
+ {id:"ABE8e-SpRY",          fam:"ABE", org:"mammal"    , cas:"SpRY",    pam:"NNN", win:[4,8],   peak:[5,7],   kind:"std", gen:1, spill:"9-14",
+  use:"Near-PAMless ABE8e. NRN PAMs work well, NYN less so. Walton 2020."},
+ {id:"ABE8e-NG",            fam:"ABE", cas:"Cas9-NG", pam:"NGN", win:[4,8],   peak:[5,7],   kind:"std", gen:1, spill:"9-14",
+  use:"ABE8e on Cas9-NG for NGN PAMs. Nishimasu 2018."},
+
+ {id:"BE3",                 fam:"CBE", org:"mammal"    , cas:"SpCas9",  pam:"NGG", win:[4,8],   peak:[5,7],   kind:"std", gen:1,
+  use:"The original CBE. Window 4-8 counting the PAM as 21-23. Komor 2016."},
+ {id:"BE4max",              fam:"CBE", org:"mammal"    , cas:"SpCas9",  pam:"NGG", win:[4,8],   peak:[5,7],   kind:"std", gen:1,
+  use:"Expression-optimised BE4. The standard reference CBE; window approximately 4-8. Koblan 2018."},
+ {id:"AncBE4max",           fam:"CBE", org:"mammal"    , cas:"SpCas9",  pam:"NGG", win:[4,8],   peak:[5,7],   kind:"std", gen:1,
+  use:"Ancestrally reconstructed deaminase. Outperforms BE4max at some sites. Koblan 2018."},
+ {id:"evoAPOBEC1-BE4max",   fam:"CBE", org:"mammal"    , cas:"SpCas9",  pam:"NGG", win:[4,8],   peak:[5,7],   kind:"std", gen:1, ctx:"GC",
+  use:"Evolved APOBEC1, up to 26-fold better at GC targets, a context wild-type APOBEC1 disfavours. Thuronyi 2019."},
+ {id:"YE1-BE4max",          fam:"CBE", org:"mammal"    , cas:"SpCas9",  pam:"NGG", win:[4,6],   peak:[5,6],   kind:"precise", gen:1, approx:1,
+  use:"W90Y+R126E narrows the window to roughly 3 nt while keeping near-BE4max peak activity, with a preference for C5 over C4. The source reports a window width rather than a range, so 4-6 is an approximation."},
+ {id:"YEE-BE3",             fam:"CBE", org:"mammal"    , cas:"SpCas9",  pam:"NGG", win:[5,6],   peak:[5,6],   kind:"precise", gen:1, approx:1,
+  use:"Narrowest of the YE series: width about 1.4-2.1 nt with little editing beyond C6, at roughly 2-fold lower yield. 5-6 is an approximation of a reported width."},
+ {id:"eA3A-BE3",            fam:"CBE", org:"mammal"    , cas:"SpCas9",  pam:"NGG", win:[4,8],   peak:[5,7],   kind:"precise", gen:1, ctx:"TC",
+  use:"APOBEC3A N57G. Strongly prefers a T immediately 5' of the target C; minimal bystanders outside TC. Gehrke 2018."},
+ {id:"A3A-BE3",             fam:"CBE", org:"mammal"    , cas:"SpCas9",  pam:"NGG", win:[2,13],  peak:[4,8],   kind:"broad", gen:1,
+  use:"Human APOBEC3A deaminase. Window reported as roughly 2-13, about 12 nt wide, and it edits methylated and GC-context cytosines that rAPOBEC1 misses. Useful for hard-to-reach cytosines; expect heavy bystander editing."},
+ {id:"BE4max-SpRY",         fam:"CBE", org:"mammal"    , cas:"SpRY",    pam:"NNN", win:[4,8],   peak:[5,7],   kind:"std", gen:1,
+  use:"Near-PAMless CBE. NRN PAMs preferred over NYN. Walton 2020."},
+ {id:"BE4max-SpG",          fam:"CBE", org:"mammal"    , cas:"SpG",     pam:"NGN", win:[4,8],   peak:[5,7],   kind:"std", gen:1,
+  use:"SpG expands targeting to NGN PAMs. Walton 2020."}
+];
+
+/* PAM preference for relaxed-PAM enzymes. Umax SpRY entries carry the
+   zebrafish-measured NGN > NAN > NYN order from the Umax papers; generic
+   SpRY follows Walton 2020's NRN > NYN. */
+function pamTier(ed, site){
+  var p2 = site.charAt(1);
+  if(ed.cas === "SpRY"){
+    if(/Umax/.test(ed.id)){
+      if(p2==="G") return {tier:"NGN", pts:12};
+      if(p2==="A") return {tier:"NAN", pts:8};
+      return {tier:"NYN", pts:4};
+    }
+    if(p2==="A"||p2==="G") return {tier:"NRN", pts:11};
+    return {tier:"NYN", pts:4};
+  }
+  if(ed.cas === "SpG" || ed.cas === "Cas9-NG") return {tier:ed.pam, pts:15};
+  return {tier:ed.pam, pts:20};
+}
+
+/* Genome choices. ens/asm drive coordinate lookup (Ensembl REST), gg drives
+   off-target search (GGGenome), ucsc drives the CRISPOR hand-off. A blank
+   field means that service has no key we can vouch for, and the feature says
+   so rather than sending a guess. Coordinate lookup and off-target search must
+   refer to the SAME assembly, so they are driven from one choice, not two. */
+var GENOMES=[
+ {id:"none",     label:"Sequence only \u2014 no genome",   ens:"",                          asm:"",         gg:"",         ucsc:"", cls:""},
+ {id:"hg38",     label:"Human \u00b7 GRCh38",              ens:"homo_sapiens",              asm:"GRCh38",   gg:"hg38",     ucsc:"hg38", cls:"mammal"},
+ {id:"mm10",     label:"Mouse \u00b7 GRCm38 (superseded)", ens:"mus_musculus",             asm:"GRCm38",   gg:"mm10",     ucsc:"mm10", cls:"mammal",
+  note:"GRCm38 (mm10) has been superseded by GRCm39. GGGenome carries mm10, so that is the build used here for both coordinate lookup and off-target search. GRCm39 coordinates will not line up."},
+ {id:"danRer11", label:"Zebrafish \u00b7 GRCz11 (superseded)", ens:"danio_rerio",          asm:"GRCz11",   gg:"danRer11", ucsc:"danRer11", cls:"zebrafish",
+  note:"GRCz11 dates from 2017 and is no longer the zebrafish reference: GRCz12tu and GRCz13ab have replaced it, and ZFIN now annotates on GRCz12tu. Ensembl's REST service still serves GRCz11 as the default for Danio rerio, and GGGenome carries no GRCz12 or GRCz13 database, so coordinate lookup and off-target search here are pinned to GRCz11. Coordinates from a newer assembly will not line up. Pasted sequence is unaffected: it belongs to no assembly, so a region taken from GRCz12tu can be designed against normally."},
+ {id:"GRCz12tu", label:"Zebrafish \u00b7 GRCz12tu (current)", ens:"",                      asm:"GRCz12tu", gg:"",         ucsc:"",         cls:"zebrafish",
+  ncbi:"GCF_049306965.2",
+  note:"GRCz12tu is the current zebrafish reference and the assembly ZFIN annotates on. Ensembl's REST service does not serve it, so coordinate lookup here goes to NCBI instead and needs the data endpoint, with an /ncbi-datasets/ and an /ncbi-eutils/ path. GGGenome has no GRCz12 database, so off-target search is unavailable on this assembly \u2014 switch to GRCz11 for that, or run Cas-OFFinder yourself. NCBI's own current reference is GRCz13ab, whose chr4 and chr19 are reported to come from the wrong strain; GRCz12tu avoids that."},
+ {id:"dm6",      label:"Fruit fly \u00b7 BDGP6",           ens:"drosophila_melanogaster",   asm:"BDGP6.46", gg:"dm6",      ucsc:"dm6", cls:"other"},
+ {id:"ce11",     label:"C. elegans \u00b7 WBcel235",       ens:"caenorhabditis_elegans",    asm:"WBcel235", gg:"ce11",     ucsc:"ce11", cls:"other"},
+ {id:"galGal6",  label:"Chicken \u00b7 GRCg6a",            ens:"gallus_gallus",             asm:"GRCg6a",   gg:"galGal6",  ucsc:"galGal6", cls:"other"},
+ {id:"xenTro9",  label:"X. tropicalis \u00b7 JGI 9.1",     ens:"xenopus_tropicalis",        asm:"",         gg:"xenTro9",  ucsc:"xenTro9", cls:"other"}
+];
+/* A and T are reachable only by an adenine editor, C and G only by a cytosine
+   one, so the base you pick determines the family with no ambiguity. Selecting
+   a base therefore switches the family rather than reporting that the current
+   one cannot touch it. */
+function famForBase(b){
+  if(b === "A" || b === "T") return "ABE";
+  if(b === "C" || b === "G") return "CBE";
+  return null;
+}
+function setFamilyFor(idx){
+  var f = famForBase(S.seq.charAt(idx));
+  if(f && f !== S.fam){ S.fam = f; $("famSel").value = f; return true; }
+  return false;
+}
+function provTag(ed){
+  if(ed.custom) return "custom";
+  if(ed.org === "zebrafish") return "zebrafish";
+  if(ed.org === "mammal") return "mammalian cells";
+  return "";
+}
+function genome(){
+  for(var i=0;i<GENOMES.length;i++) if(GENOMES[i].id===S.genome) return GENOMES[i];
+  return GENOMES[0];
+}
+
+var IUPAC = {A:"A",C:"C",G:"G",T:"T",R:"AG",Y:"CT",S:"CG",W:"AT",K:"GT",M:"AC",
+             B:"CGT",D:"AGT",H:"ACT",V:"ACG",N:"ACGT"};
+var CODONS = {TTT:"F",TTC:"F",TTA:"L",TTG:"L",CTT:"L",CTC:"L",CTA:"L",CTG:"L",ATT:"I",ATC:"I",ATA:"I",ATG:"M",
+GTT:"V",GTC:"V",GTA:"V",GTG:"V",TCT:"S",TCC:"S",TCA:"S",TCG:"S",CCT:"P",CCC:"P",CCA:"P",CCG:"P",
+ACT:"T",ACC:"T",ACA:"T",ACG:"T",GCT:"A",GCC:"A",GCA:"A",GCG:"A",TAT:"Y",TAC:"Y",TAA:"*",TAG:"*",
+CAT:"H",CAC:"H",CAA:"Q",CAG:"Q",AAT:"N",AAC:"N",AAA:"K",AAG:"K",GAT:"D",GAC:"D",GAA:"E",GAG:"E",
+TGT:"C",TGC:"C",TGA:"*",TGG:"W",CGT:"R",CGC:"R",CGA:"R",CGG:"R",AGT:"S",AGC:"S",AGA:"R",AGG:"R",
+GGT:"G",GGC:"G",GGA:"G",GGG:"G"};
+var AA3 = {A:"Ala",R:"Arg",N:"Asn",D:"Asp",C:"Cys",E:"Glu",Q:"Gln",G:"Gly",H:"His",I:"Ile",L:"Leu",
+K:"Lys",M:"Met",F:"Phe",P:"Pro",S:"Ser",T:"Thr",W:"Trp",Y:"Tyr",V:"Val","*":"Stop"};
+
+var EXAMPLE = "ATGGCATCCGAGTTCAAGCGAGGCTACACCAAGAGGCTGAACTGCTCAGATGTGCCTCAGTTTGACAAGCTACAGGCTACGTGGAACCCAGAGTACAGCTGA";
+var BATCH_EXAMPLE =
+"name\tsequence\tframe\n" +
+"demo_R7X\tATGGCATCCGAGTTCAAGCGAGGCTACACCAAGAGGCTGAACTGCTCAGATGTGCCTCAGTTTGACAAGCTACAGGCTACGTGGAACCCAGAGTACAGCTGA\t0\n" +
+"demo_K13R\tATGGCATCCGAGTTCAAGCGAGGCTACACCAAGAGGCTGAACTGCTCAGATGTGCCTCAGTTTGACAAGCTACAGGCTACGTGGAACCCAGAGTACAGCTGA\t0\n";
+
+/* ===================== helpers ===================== */
+var $ = function(id){ return document.getElementById(id); };
+
+function clean(s){
+  return (s||"").split(/\r?\n/).filter(function(l){ return l.charAt(0) !== ">"; }).join("")
+    .toUpperCase().replace(/[^ACGTN]/g,"");
+}
+function rc(s){
+  var o="", m={A:"T",T:"A",G:"C",C:"G",N:"N"};
+  for(var i=s.length-1;i>=0;i--) o += m[s.charAt(i)] || "N";
+  return o;
+}
+function pamOK(site, pat){
+  if(site.length !== pat.length) return false;
+  for(var i=0;i<pat.length;i++){
+    var allow = IUPAC[pat.charAt(i)];
+    if(!allow || allow.indexOf(site.charAt(i)) < 0) return false;
+  }
+  return true;
+}
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+  });
+}
+function homopolymer(sp){
+  var m = sp.match(/([ACGT])\1{3,}/);
+  return m ? m[0] : null;
+}
+
+/* Parse an inline [X>Y] marker. Returns {seq, index, fam, dir} or null. */
+function parseMarker(raw){
+  var m = /\[\s*([ACGT])\s*>\s*([ACGT])\s*\]/i.exec(raw || "");
+  if(!m) return null;
+  var from = m[1].toUpperCase(), to = m[2].toUpperCase();
+  var before = clean(raw.slice(0, m.index));
+  var after  = clean(raw.slice(m.index + m[0].length));
+  var dir = from + ">" + to;
+  var fam = (dir==="A>G"||dir==="T>C") ? "ABE" : (dir==="C>T"||dir==="G>A") ? "CBE" : null;
+  if(!fam) return null;
+  return { seq: before + from + after, index: before.length, fam: fam, dir: dir };
+}
+function famForDir(dir){
+  return (dir==="A>G"||dir==="T>C") ? "ABE" : (dir==="C>T"||dir==="G>A") ? "CBE" : null;
+}
+
+/* ===================== custom editors ===================== */
+var CUSTOM = [];
+function loadCustom(){
+  try{
+    var raw = window.localStorage ? localStorage.getItem("umax.custom") : null;
+    if(raw){ var a = JSON.parse(raw); if(Object.prototype.toString.call(a)==="[object Array]") CUSTOM = a; }
+  }catch(e){ CUSTOM = []; }
+}
+function saveCustom(){
+  try{ if(window.localStorage) localStorage.setItem("umax.custom", JSON.stringify(CUSTOM)); }catch(e){}
+}
+function allEditors(){
+  var set = S.set, out = [];
+  if(set==="umax"||set==="all") out = out.concat(UMAX);
+  if(set==="generic"||set==="all") out = out.concat(GENERIC);
+  return out.concat(CUSTOM);
+}
+
+/* ===================== guide finding ===================== */
+/* target: 0-based index into the plus-strand sequence. */
+function findGuides(seq, target, fam, editors){
+  var base = seq.charAt(target);
+  var wantPlus  = (fam==="ABE") ? (base==="A") : (base==="C");
+  var wantMinus = (fam==="ABE") ? (base==="T") : (base==="G");
+  if(!wantPlus && !wantMinus) return [];
+
+  var strand = wantPlus ? "+" : "-";
+  var L = seq.length;
+  var work = wantPlus ? seq : rc(seq);
+  var t = wantPlus ? target : (L - 1 - target);
+  var editedChar = (fam==="ABE") ? "A" : "C";
+  var out = [];
+
+  function toPlus(i, posInProto){
+    var idxWork = i + posInProto - 1;
+    return wantPlus ? idxWork : (L - 1 - idxWork);
+  }
+
+  for(var e=0;e<editors.length;e++){
+    var ed = editors[e];
+    if(ed.fam !== fam) continue;
+    var plen = ed.pam.length;
+
+    for(var p = ed.win[0]; p <= ed.win[1]; p++){
+      var i = t - (p - 1);
+      if(i < 0 || i + 20 + plen > work.length) continue;
+      var proto = work.substr(i, 20);
+      var pamSite = work.substr(i + 20, plen);
+      if(proto.indexOf("N") >= 0 || pamSite.indexOf("N") >= 0) continue;
+      if(!pamOK(pamSite, ed.pam)) continue;
+
+      var bys = [];
+      for(var w = ed.win[0]; w <= ed.win[1]; w++){
+        if(w === p) continue;
+        if(proto.charAt(w-1) === editedChar) bys.push(w);
+      }
+      var bysPlus = [];
+      for(var k=0;k<bys.length;k++) bysPlus.push(toPlus(i, bys[k]));
+
+      /* sequence context: the base immediately 5' of the target on the protospacer */
+      var ctx5 = (p >= 2) ? proto.charAt(p-2) : (i >= 1 ? work.charAt(i-1) : "?");
+
+      out.push({
+        ed: ed, strand: strand, proto: proto, pam: pamSite,
+        start: i, pos: p, bys: bys, bysPlus: bysPlus,
+        targetPlus: target, ctx5: ctx5,
+        inPeak: (p >= ed.peak[0] && p <= ed.peak[1]),
+        gc: (proto.match(/[GC]/g) || []).length / 20 * 100,
+        homo: homopolymer(proto)
+      });
+    }
+  }
+  return out;
+}
+
+/* ===================== consequence ===================== */
+function applyEdits(seq, fam, strand, plusIdxList){
+  var a = seq.split("");
+  for(var k=0;k<plusIdxList.length;k++){
+    var g = plusIdxList[k];
+    if(fam==="ABE") a[g] = (strand==="+") ? "G" : "C";
+    else            a[g] = (strand==="+") ? "T" : "A";
+  }
+  return a.join("");
+}
+function codonEffect(seq, frame, fam, strand, plusIdxList){
+  if(frame < 0 || !plusIdxList.length) return null;
+  var ed = applyEdits(seq, fam, strand, plusIdxList);
+  var changes = [], seen = {};
+  for(var k=0;k<plusIdxList.length;k++){
+    var g = plusIdxList[k];
+    if(g < frame) continue;
+    var c = Math.floor((g - frame) / 3);
+    if(seen[c]) continue;
+    seen[c] = 1;
+    var s = frame + c*3;
+    if(s + 3 > seq.length) continue;
+    var o = CODONS[seq.substr(s,3)], n = CODONS[ed.substr(s,3)];
+    if(!o || !n) continue;
+    changes.push({ codon:c+1, from:o, to:n, fromCodon:seq.substr(s,3), toCodon:ed.substr(s,3), silent:o===n });
+  }
+  changes.sort(function(a,b){ return a.codon - b.codon; });
+  return changes;
+}
+function describeChange(ch){
+  if(ch.silent)      return ch.from + ch.codon + "= (silent)";
+  if(ch.to === "*")  return ch.from + ch.codon + "* (premature stop)";
+  if(ch.from === "*")return "stop" + ch.codon + ch.to + " (stop lost)";
+  return ch.from + ch.codon + ch.to + " (" + AA3[ch.from] + "\u2192" + AA3[ch.to] + ")";
+}
+
+/* ===================== scoring ===================== */
+function score(g, frame, seq, fam){
+  var parts = [], s = 0;
+  function add(label, v){ if(v){ parts.push([label, v]); s += v; } }
+
+  add(g.inPeak ? "Target in peak window" : "Target at window edge", g.inPeak ? 30 : 8);
+
+  var tier = pamTier(g.ed, g.pam);
+  add("PAM " + tier.tier + " (" + g.pam + ")", tier.pts);
+
+  /* bystanders, discounted when silent in the declared frame */
+  var silentMap = {};
+  if(frame >= 0){
+    var bc = codonEffect(seq, frame, fam, g.strand, g.bysPlus);
+    if(bc) for(var i=0;i<bc.length;i++) if(bc[i].silent) silentMap[bc[i].codon] = 1;
+  }
+  var pen = 0, nSilent = 0;
+  for(var b=0;b<g.bys.length;b++){
+    var w = g.bys[b];
+    var inPeak = w >= g.ed.peak[0] && w <= g.ed.peak[1];
+    var codon = frame >= 0 ? Math.floor((g.bysPlus[b] - frame)/3) + 1 : -1;
+    var silent = frame >= 0 && silentMap[codon];
+    if(silent) nSilent++;
+    pen -= silent ? 2 : (inPeak ? 12 : 7);
+  }
+  if(pen) add(g.bys.length + " bystander" + (g.bys.length>1?"s":"") +
+              (nSilent ? " (" + nSilent + " silent)" : ""), pen);
+
+  if(g.ed.kind === "precise") add("Precision editor", 4);
+  if(g.ed.demote) add("Not a first-line editor", -g.ed.demote);
+  /* Penalise an editor whose window was measured in a different kind of
+     organism from the one selected, in whichever direction that runs. With no
+     genome chosen there is nothing to compare, so nothing is deducted and the
+     card's provenance tag carries the information instead. */
+  var gcls = genome().cls;
+  if(gcls && gcls !== "other" && g.ed.org && g.ed.org !== gcls)
+    add("Window measured in " + (g.ed.org === "zebrafish" ? "zebrafish" : "mammalian cells") +
+        ", not this organism", -3);
+
+  add((g.gc >= 35 && g.gc <= 75) ? "GC in range" : "GC out of range (" + g.gc.toFixed(0) + "%)",
+      (g.gc >= 35 && g.gc <= 75) ? 5 : -6);
+
+  if(/TTTT/.test(g.proto)) add("TTTT terminates Pol III", -15);
+  else if(g.homo) add("Homopolymer " + g.homo, -4);
+
+  if(g.proto.charAt(0) === "G") add("Starts with G (U6 friendly)", 2);
+
+  /* sequence-context match for editors with a known preference */
+  if(g.ed.ctx === "TC") add(g.ctx5 === "T" ? "TC context matches eA3A" : "Non-TC context, eA3A disfavours",
+                            g.ctx5 === "T" ? 6 : -10);
+  if(g.ed.ctx === "GC") add(g.ctx5 === "G" ? "GC context, evoAPOBEC1's strength" : "Context fine", g.ctx5 === "G" ? 4 : 0);
+
+  g.parts = parts;
+  return s;
+}
+
+/* ===================== state ===================== */
+var S = {
+  mode:"seq", seq:"", target:-1, fam:"ABE", set:"all", genome:"none", frame:-1,
+  guides:[], batch:[], tab:"guides",
+  f:{ pam:"all", bys:"all", prec:"all", gc:"all", pos:"all", score:"all", sort:"score", homo:false, condense:false },
+  bAll:false, overlay:0,
+  scanFam:{ABE:true,CBE:true}, scanCons:"any", scanConfirmed:false, scan:null
+};
+
+function recompute(){
+  S.guides = [];
+  if(S.target < 0 || S.target >= S.seq.length) return;
+  var g = findGuides(S.seq, S.target, S.fam, allEditors());
+  for(var i=0;i<g.length;i++) g[i].score = score(g[i], S.frame, S.seq, S.fam);
+  g.sort(function(a,b){ return b.score - a.score; });
+  S.guides = g;
+  S.overlay = 0;
+}
+
+function filtered(){
+  var f = S.f;
+  var list = S.guides.filter(function(g){
+    if(f.pam==="ngg" && g.ed.pam !== "NGG") return false;
+    if(f.pam==="relaxed" && g.ed.pam === "NGG") return false;
+    if(f.bys==="0" && g.bys.length !== 0) return false;
+    if(f.bys==="le1" && g.bys.length > 1) return false;
+    if(f.bys==="silent"){
+      if(g.bys.length){
+        if(S.frame < 0) return false;
+        var bc = codonEffect(S.seq, S.frame, S.fam, g.strand, g.bysPlus) || [];
+        for(var i=0;i<bc.length;i++) if(!bc[i].silent) return false;
+      }
+    }
+    if(f.prec==="precise" && g.ed.kind !== "precise") return false;
+    if(f.prec==="broad" && g.ed.kind !== "broad") return false;
+    if(f.gc==="2075" && (g.gc < 20 || g.gc > 75)) return false;
+    if(f.gc==="3570" && (g.gc < 35 || g.gc > 70)) return false;
+    if(f.pos==="peak" && !g.inPeak) return false;
+    if(f.score !== "all" && g.score < parseInt(f.score,10)) return false;
+    if(f.homo && g.homo) return false;
+    return true;
+  });
+
+  if(f.condense){
+    var seen = {}, out = [];
+    for(var i=0;i<list.length;i++){
+      if(seen[list[i].ed.id]) continue;
+      seen[list[i].ed.id] = 1;
+      out.push(list[i]);
+    }
+    list = out;
+  }
+
+  if(f.sort==="bys")       list.sort(function(a,b){ return a.bys.length - b.bys.length || b.score - a.score; });
+  else if(f.sort==="pos")  list.sort(function(a,b){ return a.pos - b.pos || b.score - a.score; });
+  else if(f.sort==="name") list.sort(function(a,b){ return a.ed.id < b.ed.id ? -1 : a.ed.id > b.ed.id ? 1 : b.score - a.score; });
+  else                     list.sort(function(a,b){ return b.score - a.score; });
+  return list;
+}
+
+/* ===================== rendering ===================== */
+function spacerHTML(g){
+  var h = "";
+  for(var i=1;i<=20;i++){
+    var ch = g.proto.charAt(i-1);
+    if(i === g.pos) h += "<mark>" + ch + "</mark>";
+    else if(g.bys.indexOf(i) >= 0) h += '<span class="b">' + ch + "</span>";
+    else h += ch;
+  }
+  return h + '<span class="pam"> ' + g.pam + "</span>";
+}
+function rulerHTML(g){
+  var h = "";
+  for(var i=1;i<=20;i++) h += (i % 5 === 0) ? String(i % 10) : "\u00b7";
+  return h;
+}
+/* Only NGG is pre-filled. Sending a substitute PAM for a relaxed-PAM enzyme
+   would make CRISPOR search a narrower space than the editor actually uses and
+   under-report off-targets, so for those the PAM is left for the user to set. */
+function crisporURL(g){
+  var base = "https://crispor.gi.ucsc.edu/crispor.py?seq=" + encodeURIComponent(g.proto + g.pam);
+  var u = genome().ucsc;
+  if(u) base += "&org=" + encodeURIComponent(u);
+  return g.ed.pam === "NGG" ? base + "&pam=NGG" : base;
+}
+function crisporLabel(g){
+  return g.ed.pam === "NGG" ? "Off-targets in CRISPOR \u2197"
+                            : "Off-targets in CRISPOR \u2197 \u00b7 set PAM to " + g.ed.pam;
+}
+
+function renderGuides(){
+  var box = $("guides");
+  var line = $("targetLine");
+
+  if(!S.seq.length){
+    line.hidden = true;
+    box.innerHTML = '<div class="empty">Paste a sequence, fetch a coordinate, or load the example to begin.</div>';
+    $("cntGuides").textContent = "";
+    return;
+  }
+  if(S.target < 0){
+    line.hidden = true;
+    box.innerHTML = '<div class="empty">Select a base &mdash; click one in the Sequence map tab, or type its number in &ldquo;Jump to base&rdquo;.</div>';
+    $("cntGuides").textContent = "";
+    return;
+  }
+
+  /* target banner */
+  line.hidden = false;
+  var b = S.seq.charAt(S.target);
+  var ok = S.fam==="ABE" ? (b==="A"||b==="T") : (b==="C"||b==="G");
+  if(!ok){
+    line.className = "banner bad";
+    line.innerHTML = "Base " + (S.target+1) + " is <strong>" + b + "</strong>. " +
+      (S.fam==="ABE" ? "Adenine base editors change A or T &mdash; pick an A or a T, or switch to the cytosine family."
+                     : "Cytosine base editors change C or G &mdash; pick a C or a G, or switch to the adenine family.");
+    box.innerHTML = '<div class="empty">No guides: the selected base cannot be edited by this family.</div>';
+    $("cntGuides").textContent = "";
+    return;
+  }
+  var toBase = S.fam==="ABE" ? (b==="A"?"G":"C") : (b==="C"?"T":"A");
+  var strandTxt = (b==="A"||b==="C") ? "sense-strand guide" : "antisense-strand guide";
+  var txt = "Base <strong>" + (S.target+1) + "</strong> is " + b + " \u2014 " + b + "\u2192" + toBase +
+            ", via a " + strandTxt + ".";
+  if(S.frame >= 0){
+    var ch = codonEffect(S.seq, S.frame, S.fam, (b==="A"||b==="C")?"+":"-", [S.target]);
+    if(ch && ch.length) txt += " On-target consequence: <strong>" + esc(describeChange(ch[0])) + "</strong>.";
+  }
+  line.className = "banner";
+  line.innerHTML = txt;
+
+  var list = filtered();
+  $("cntGuides").textContent = S.guides.length ? (list.length + "/" + S.guides.length) : "";
+
+  if(!S.guides.length){
+    box.innerHTML = '<div class="empty">No guide places this base inside any window of the selected editor set with an available PAM.<br>' +
+      'Try the other editor family, widen the editor set, extend the sequence so PAMs further downstream become visible, or target a different residue in the same codon.</div>';
+    return;
+  }
+  if(!list.length){
+    box.innerHTML = '<div class="empty">' + S.guides.length + ' guides found, but none passes the current filters.</div>';
+    return;
+  }
+
+  var html = [];
+  for(var idx=0; idx<list.length; idx++){
+    var g = list[idx];
+    var isTop = idx===0 && S.f.sort==="score";
+    var tier = pamTier(g.ed, g.pam);
+    var bysTxt = g.bys.length
+      ? g.bys.map(function(w){ return (S.fam==="ABE"?"A":"C") + w; }).join(", ")
+      : "none in window";
+
+    var cons = "\u2014";
+    if(S.frame >= 0){
+      var all = codonEffect(S.seq, S.frame, S.fam, g.strand, [g.targetPlus].concat(g.bysPlus));
+      if(all && all.length) cons = all.map(describeChange).join("; ");
+    }
+
+    var why = "";
+    for(var pI=0; pI<g.parts.length; pI++){
+      var v = g.parts[pI][1];
+      why += "<tr><td>" + esc(g.parts[pI][0]) + '</td><td class="v ' + (v>0?"pos":"neg") + '">' +
+             (v>0?"+":"") + v + "</td></tr>";
+    }
+
+    html.push(
+      '<div class="guide' + (isTop ? " top" : "") + '">' +
+        '<div class="ghead">' +
+          '<span class="ename">' + esc(g.ed.id) +
+            (provTag(g.ed) ? '<span class="gen">' + esc(provTag(g.ed)) + '</span>' : '') +
+          '</span>' +
+          '<span class="pills">' +
+            '<span class="pill score">' + g.score + '</span>' +
+            '<span class="pill ' + (g.inPeak?"good":"warn") + '">position ' + g.pos + (g.inPeak?" \u00b7 peak":" \u00b7 edge") + '</span>' +
+            '<span class="pill">' + esc(tier.tier) + ' \u00b7 ' + esc(g.pam) + '</span>' +
+            '<span class="pill ' + (g.bys.length?"warn":"good") + '">' +
+              (g.bys.length ? g.bys.length + " bystander" + (g.bys.length>1?"s":"") : "clean") + '</span>' +
+            (g.ed.kind==="precise" ? '<span class="pill good">precision</span>' : '') +
+            (g.ed.kind==="broad" ? '<span class="pill warn">broad</span>' : '') +
+          '</span>' +
+        '</div>' +
+        '<div><div class="spacer">' + spacerHTML(g) + '</div><div class="ruler">' + rulerHTML(g) + '</div></div>' +
+        '<div class="meta">' +
+          '<div><span class="k">Strand</span>' + (g.strand==="+"?"sense":"antisense") + '</div>' +
+          '<div><span class="k">Window</span>' + g.ed.win[0] + '\u2013' + g.ed.win[1] + ' (peak ' + g.ed.peak[0] + '\u2013' + g.ed.peak[1] + ')</div>' +
+          '<div><span class="k">Bystanders</span>' + esc(bysTxt) + '</div>' +
+          '<div><span class="k">GC</span>' + g.gc.toFixed(0) + '%</div>' +
+          '<div><span class="k">5\u2032 context</span>' + esc(g.ctx5) + esc(S.fam==="ABE"?"A":"C") + '</div>' +
+          '<div style="grid-column:1/-1"><span class="k">Protein consequence</span>' + esc(cons) + '</div>' +
+        '</div>' +
+        '<p class="note">' + esc(g.ed.use) +
+          (/TTTT/.test(g.proto) ? ' <strong>Contains TTTT \u2014 this terminates Pol III transcription of a U6-driven sgRNA.</strong>' : '') +
+        '</p>' +
+        '<details class="why"><summary>Why this score</summary>' +
+          '<table><tbody>' + why +
+          '<tr><td><strong>Total</strong></td><td class="v"><strong>' + g.score + '</strong></td></tr>' +
+          '</tbody></table></details>' +
+        '<div class="gactions">' +
+          '<button class="sm" data-ot="' + idx + '">Check off-targets</button>' +
+          '<button class="ghost sm" data-copy="' + esc(g.proto) + '">Copy spacer</button>' +
+          '<button class="quiet sm" data-copy="' + esc(g.proto + g.pam) + '">Copy with PAM</button>' +
+          '<button class="quiet sm" data-copy="' + esc("caccg" + g.proto) + '" title="Top oligo with a BsmBI/BbsI-compatible 5\u2032 overhang">Copy cloning oligo</button>' +
+          '<a class="pill" style="padding:6px 10px;text-decoration:none" href="' + crisporURL(g) +
+            '" target="_blank" rel="noopener" title="' +
+            (g.ed.pam === "NGG" ? ("Searches " + (genome().ucsc || "the genome you pick there") + " with an NGG PAM")
+                                : "This editor uses a " + esc(g.ed.pam) + " PAM. CRISPOR opens on its default, so set the PAM there before running, or off-targets will be under-reported.") +
+            '">' + esc(crisporLabel(g)) + '</a>' +
+        '</div>' +
+        '<div class="otbox" data-otbox="' + idx + '"></div>' +
+      '</div>');
+  }
+  box.innerHTML = html.join("");
+  S.rendered = list;
+}
+
+function renderTrack(){
+  var tr = $("track");
+  if(!S.seq.length){
+    tr.innerHTML = '<p class="hint">No sequence loaded.</p>';
+    $("aaLine").textContent = "";
+    $("mapGuide").innerHTML = "";
+    return;
+  }
+
+  /* overlay selector */
+  var sel = $("mapGuide"), opts = [];
+  var list = filtered();
+  for(var i=0;i<Math.min(list.length, 40); i++){
+    opts.push('<option value="' + i + '"' + (i===S.overlay?" selected":"") + '>' +
+      esc(list[i].ed.id) + " \u00b7 pos " + list[i].pos + " \u00b7 score " + list[i].score + "</option>");
+  }
+  sel.innerHTML = opts.length ? opts.join("") : '<option value="-1">no guide to overlay</option>';
+
+  var best = list[S.overlay] || null;
+  var sets = overlaySets(best);
+  HOVER.committed = sets;
+  HOVER.lastIdx = -1;
+  var winSet = sets.win, peakSet = sets.peak, bysSet = sets.bys;
+
+  var editable = S.fam==="ABE" ? {A:1,T:1} : {C:1,G:1};
+  var perLine = 60, out = [];
+  for(var start=0; start<S.seq.length; start+=perLine){
+    var row = '<div class="seqline"><span class="coord">' + (start+1) + '</span><span class="bases">';
+    for(var j=start; j<Math.min(start+perLine, S.seq.length); j++){
+      var ch = S.seq.charAt(j);
+      var cls = "base";
+      if((j+1) % 10 === 0) cls += " sep";
+      if(peakSet[j]) cls += " inpeak"; else if(winSet[j]) cls += " inwin";
+      if(bysSet[j]) cls += " isbys";
+      if(editable[ch]) cls += " editable";
+      if(j === S.target) cls += " istarget";
+      if(S.frame >= 0 && j >= S.frame && Math.floor((j - S.frame)/3) % 2 === 1) cls += " codonalt";
+      row += '<button type="button" class="' + cls + '" data-i="' + j + '" aria-label="Base ' + (j+1) + ' ' + ch + '">' + ch + '</button>';
+    }
+    out.push(row + '</span></div>');
+  }
+  tr.innerHTML = out.join("");
+
+  var aa = $("aaLine");
+  if(S.frame >= 0){
+    var prot = "";
+    for(var p = S.frame; p + 3 <= S.seq.length; p += 3) prot += CODONS[S.seq.substr(p,3)] || "X";
+    aa.innerHTML = '<span class="lab" style="display:block;margin-bottom:4px">Translation from frame ' + (S.frame+1) + '</span>' +
+      '<code style="font-family:var(--font-mono);letter-spacing:.14em;word-break:break-all">' + esc(prot) + '</code>' +
+      (best ? '<br><span style="display:inline-block;margin-top:8px">Overlay: <strong>' + esc(best.ed.id) +
+              '</strong>, protospacer at plus-strand ' +
+              (Math.min.apply(null, [best.strand==="+" ? best.start+1 : S.seq.length - (best.start+20) + 1,
+                                     best.strand==="+" ? best.start+20 : S.seq.length - best.start])) +
+              '\u2013' +
+              (Math.max.apply(null, [best.strand==="+" ? best.start+1 : S.seq.length - (best.start+20) + 1,
+                                     best.strand==="+" ? best.start+20 : S.seq.length - best.start])) +
+              ' (' + (best.strand==="+"?"sense":"antisense") + ')</span>' : "");
+  } else {
+    aa.innerHTML = best ? 'Overlay: <strong>' + esc(best.ed.id) + '</strong>. Set a reading frame to see codon consequences.' :
+                          'Set a reading frame to see the translation.';
+  }
+}
+
+function renderTable(){
+  var box = $("tableBox");
+  var list = filtered();
+  if(!list.length){
+    box.innerHTML = '<div class="empty">No guides to tabulate.</div>';
+    return;
+  }
+  var rows = [];
+  for(var i=0;i<list.length;i++){
+    var g = list[i];
+    var cons = "";
+    if(S.frame >= 0){
+      var all = codonEffect(S.seq, S.frame, S.fam, g.strand, [g.targetPlus].concat(g.bysPlus));
+      if(all && all.length) cons = all.map(describeChange).join("; ");
+    }
+    rows.push("<tr>" +
+      "<td>" + esc(g.ed.id) + "</td>" +
+      '<td class="num">' + g.score + "</td>" +
+      '<td class="mono">' + spacerHTML(g) + "</td>" +
+      '<td class="num">' + (g.strand==="+"?"sense":"anti") + "</td>" +
+      '<td class="num">' + g.pos + (g.inPeak?"":"*") + "</td>" +
+      '<td class="num">' + g.ed.win[0] + "\u2013" + g.ed.win[1] + "</td>" +
+      '<td class="num">' + (g.bys.length || "\u2014") + "</td>" +
+      '<td class="num">' + g.gc.toFixed(0) + "</td>" +
+      "<td>" + esc(cons) + "</td>" +
+    "</tr>");
+  }
+  box.innerHTML =
+    '<div class="tablewrap scroll-y"><table><thead><tr>' +
+      "<th>Editor</th><th class='num'>Score</th><th>Spacer 5\u2032\u21923\u2032 + PAM</th><th class='num'>Strand</th>" +
+      "<th class='num'>Pos</th><th class='num'>Window</th><th class='num'>Bys</th><th class='num'>GC%</th><th>Protein</th>" +
+    '</tr></thead><tbody>' + rows.join("") + "</tbody></table></div>" +
+    '<p class="hint" style="margin-top:9px">An asterisk on the position marks a target at the edge of the window rather than in the peak.</p>';
+}
+
+function renderEditors(){
+  var eds = allEditors();
+  $("cntEd").textContent = eds.length;
+  var byFam = { ABE: [], CBE: [] };
+  for(var i=0;i<eds.length;i++) if(byFam[eds[i].fam]) byFam[eds[i].fam].push(eds[i]);
+
+  function tbl(fam, label){
+    var list = byFam[fam];
+    if(!list.length) return "";
+    var rows = list.map(function(e){
+      return "<tr>" +
+        "<td><strong>" + esc(e.id) + "</strong>" +
+          (provTag(e) ? ' <span class="gen" style="color:var(--faint);font-size:10.5px">' + esc(provTag(e)) + '</span>' : "") +
+          (e.approx ? ' <span class="gen" style="color:var(--bystander);font-size:10.5px">approx</span>' : "") + "</td>" +
+        '<td class="num">' + esc(e.cas) + "</td>" +
+        '<td class="num">' + esc(e.pam) + "</td>" +
+        '<td class="num">' + e.win[0] + "\u2013" + e.win[1] +
+          (e.spill ? '<br><span style="color:var(--bystander);font-size:10px">+' + esc(e.spill) + "</span>" : "") + "</td>" +
+        '<td class="num">' + e.peak[0] + "\u2013" + e.peak[1] + "</td>" +
+        '<td class="num">' + (e.kind==="precise"?"precision":e.kind==="broad"?"broad":"standard") + "</td>" +
+        "<td>" + esc(e.use || "") + "</td>" +
+      "</tr>";
+    }).join("");
+    return '<h3 style="margin:16px 0 7px">' + label + ' \u00b7 ' + list.length + ' profiles</h3>' +
+      '<div class="tablewrap"><table><thead><tr>' +
+      "<th>Editor</th><th class='num'>Cas</th><th class='num'>PAM</th><th class='num'>Window</th>" +
+      "<th class='num'>Peak</th><th class='num'>Type</th><th>Use it when</th>" +
+      "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+
+  $("editorBox").innerHTML =
+    tbl("ABE", "Adenine base editors (A\u2192G)") +
+    tbl("CBE", "Cytosine base editors (C\u2192T)") +
+    '<div class="banner warn" style="margin-top:15px"><strong>Where these numbers come from.</strong> ' +
+    'Windows are counted from the PAM-distal end of the 20-nt protospacer, the PAM occupying positions 21\u201323. ' +
+    'Profiles tagged <em>zebrafish</em> come from the two Umax papers listed under Method &amp; limits, measured in embryos. ' +
+    'Profiles tagged <em>mammalian cells</em> were characterised in cell culture. Neither necessarily transfers to another organism. ' +
+    'A profile marked <em>approx</em> is one whose source reports a window <em>width</em> rather than a position range, so the range shown is an approximation \u2014 treat it as indicative and check the paper before relying on the exact bounds. ' +
+    'An orange figure under a window marks positions outside it where the paper still reports detectable editing, so bystanders can occur there. ' +
+    'If you need a profile this page does not carry, or disagree with a range, add it yourself above \u2014 a custom profile behaves exactly like a built-in one.</div>';
+}
+
+function renderSummary(){
+  var box = $("summaryBox");
+  if(!S.guides.length && !S.batch.length){
+    box.innerHTML = '<div class="empty">Run a design or a batch to see a summary.</div>';
+    return;
+  }
+  var html = "";
+
+  if(S.guides.length){
+    var list = filtered();
+    var clean0 = 0, peak = 0, ngg = 0, best = null;
+    for(var i=0;i<S.guides.length;i++){
+      var g = S.guides[i];
+      if(!g.bys.length) clean0++;
+      if(g.inPeak) peak++;
+      if(g.ed.pam === "NGG") ngg++;
+      if(!best || g.score > best.score) best = g;
+    }
+    var eds = {};
+    for(var j=0;j<S.guides.length;j++) eds[S.guides[j].ed.id] = 1;
+
+    html += '<h2 style="margin-bottom:10px">Current target</h2><div class="cards" style="margin-bottom:14px">' +
+      '<div class="stat"><div class="n">' + S.guides.length + '</div><div class="l">guides found</div></div>' +
+      '<div class="stat"><div class="n">' + list.length + '</div><div class="l">passing filters</div></div>' +
+      '<div class="stat"><div class="n">' + clean0 + '</div><div class="l">with no bystander</div></div>' +
+      '<div class="stat"><div class="n">' + peak + '</div><div class="l">target in peak window</div></div>' +
+      '<div class="stat"><div class="n">' + ngg + '</div><div class="l">on an NGG PAM</div></div>' +
+      '<div class="stat"><div class="n">' + Object.keys(eds).length + '</div><div class="l">editors with a hit</div></div>' +
+      '</div>';
+
+    if(best){
+      html += '<div class="banner"><strong>Top-ranked:</strong> ' + esc(best.ed.id) +
+        ', target at position ' + best.pos + (best.inPeak ? " (peak)" : " (window edge)") +
+        ', ' + (best.bys.length ? best.bys.length + " bystander" + (best.bys.length>1?"s":"") : "no bystanders") +
+        ', PAM ' + esc(best.pam) + ', score ' + best.score + '.' +
+        ' Both Umax papers report locus-to-locus variation, so test two or three candidates in parallel.</div>';
+    }
+    if(!clean0){
+      html += '<div class="banner warn" style="margin-top:10px">Every guide carries at least one bystander. ' +
+        'If your frame makes them silent the consequence may still be acceptable &mdash; check the protein column &mdash; otherwise consider a precision editor or a different residue in the same codon.</div>';
+    }
+  }
+
+  if(S.batch.length){
+    var okN = 0, failN = 0, cleanN = 0;
+    for(var b=0;b<S.batch.length;b++){
+      var r = S.batch[b];
+      if(r.error || !r.guides.length) failN++; else {
+        okN++;
+        if(r.guides[0] && !r.guides[0].bys.length) cleanN++;
+      }
+    }
+    html += '<h2 style="margin:20px 0 10px">Batch run</h2><div class="cards">' +
+      '<div class="stat"><div class="n">' + S.batch.length + '</div><div class="l">targets submitted</div></div>' +
+      '<div class="stat"><div class="n">' + okN + '</div><div class="l">with at least one guide</div></div>' +
+      '<div class="stat"><div class="n">' + failN + '</div><div class="l">with none</div></div>' +
+      '<div class="stat"><div class="n">' + cleanN + '</div><div class="l">best guide bystander-free</div></div>' +
+      '</div>';
+  }
+
+  box.innerHTML = html;
+}
+
+function renderBatch(){
+  var box = $("batchBox");
+  $("cntBatch").textContent = S.batch.length ? String(S.batch.length) : "";
+  if(!S.batch.length){
+    box.innerHTML = '<div class="empty">No batch run yet. Switch the input mode to Batch, paste one target per line, and press Run batch.</div>';
+    return;
+  }
+  var rows = [];
+  for(var i=0;i<S.batch.length;i++){
+    var r = S.batch[i];
+    if(r.error){
+      rows.push('<tr><td>' + esc(r.name) + '</td><td colspan="8" style="color:var(--danger)">' + esc(r.error) + '</td></tr>');
+      continue;
+    }
+    if(!r.guides.length){
+      rows.push('<tr><td>' + esc(r.name) + '</td><td colspan="8" style="color:var(--bystander)">No guide places this base in any window with an available PAM</td></tr>');
+      continue;
+    }
+    var take = S.bAll ? r.guides : r.guides.slice(0,1);
+    for(var k=0;k<take.length;k++){
+      var g = take[k];
+      var cons = "";
+      if(r.frame >= 0){
+        var all = codonEffect(r.seq, r.frame, r.fam, g.strand, [g.targetPlus].concat(g.bysPlus));
+        if(all && all.length) cons = all.map(describeChange).join("; ");
+      }
+      rows.push("<tr>" +
+        "<td>" + (k===0 ? "<strong>" + esc(r.name) + "</strong>" : "") + "</td>" +
+        '<td class="num">' + (r.index+1) + " " + esc(r.dir) + "</td>" +
+        "<td>" + esc(g.ed.id) + "</td>" +
+        '<td class="num">' + g.score + "</td>" +
+        '<td class="mono">' + spacerHTML(g) + "</td>" +
+        '<td class="num">' + (g.strand==="+"?"sense":"anti") + "</td>" +
+        '<td class="num">' + g.pos + "</td>" +
+        '<td class="num">' + (g.bys.length || "\u2014") + "</td>" +
+        "<td>" + esc(cons) + "</td>" +
+      "</tr>");
+    }
+  }
+  box.innerHTML =
+    '<div class="tablewrap scroll-y"><table><thead><tr>' +
+      "<th>Target</th><th class='num'>Edit</th><th>Editor</th><th class='num'>Score</th>" +
+      "<th>Spacer + PAM</th><th class='num'>Strand</th><th class='num'>Pos</th><th class='num'>Bys</th><th>Protein</th>" +
+    '</tr></thead><tbody>' + rows.join("") + "</tbody></table></div>";
+}
+
+/* Chrome that depends on the chosen genome: both remote features are disabled,
+   with a reason, when the genome has no key for the service behind them. */
+function allEditorsWide(){ return UMAX.concat(GENERIC).concat(CUSTOM); }
+
+function renderScan(){
+  var box = $("scanresults");
+  var cnt = $("cntScan");
+  box.innerHTML = "";
+
+  if(!S.seq.length){
+    box.innerHTML = '<div class="empty">Paste a sequence, or fetch one by coordinate, to scan it.</div>';
+    cnt.textContent = ""; S.scan = null; return;
+  }
+  var families = scanFamiliesActive();
+  if(!families.length){
+    box.innerHTML = '<div class="empty">No editor family selected \u2014 tick at least one above.</div>';
+    cnt.textContent = ""; S.scan = null; return;
+  }
+  var eds = allEditors();
+  if(!eds.length){
+    box.innerHTML = '<div class="empty">No editors in the current set.</div>';
+    cnt.textContent = ""; S.scan = null; return;
+  }
+
+  var units = scanWorkUnits();
+  if(units > SCAN_WARN_UNITS && !S.scanConfirmed){
+    box.innerHTML = '<div class="warnbox"><strong>This scan is large.</strong>' +
+      '<p style="margin:7px 0 0">About ' + units.toLocaleString() +
+      ' base-and-editor combinations. The page will be unresponsive for a few seconds while it runs. ' +
+      'A shorter sequence, one family instead of two, or a smaller editor set makes it quicker.</p>' +
+      '<button type="button" class="ghost" id="scanGo" style="margin-top:12px">Scan anyway</button></div>';
+    $("scanGo").addEventListener("click", function(){ S.scanConfirmed = true; renderScan(); });
+    cnt.textContent = ""; return;
+  }
+
+  var scan = scanSequence(S.seq, families, eds, S.frame);
+  S.scan = scan;
+  var rows = scanRows();
+  var multi = families.length > 1;
+  var unreachable = scan.editable - scan.reachable;
+  cnt.textContent = rows.length ? String(rows.length) : "";
+
+  var stats = [
+    ["Editable", scan.editable + (multi ? " base\u00d7family" : " bases")],
+    ["With a guide", scan.reachable],
+    ["No guide", unreachable],
+    ["Guides total", scan.totalGuides]
+  ].map(function(pr){
+    return '<div><span>' + esc(pr[0]) + '</span><b>' + esc(String(pr[1])) + '</b></div>';
+  }).join("");
+  box.innerHTML = '<div class="scanstats">' + stats + '</div>';
+
+  if(!rows.length){
+    var msg;
+    if(S.scanCons !== "any" && S.frame < 0){
+      msg = "Consequences need a reading frame. Set one above, or filter by Any.";
+    } else {
+      /* Separate "the current selection hides everything" from "this sequence
+         genuinely has nothing", so the answer is actionable either way. */
+      var wide = scanSequence(S.seq, families, allEditorsWide(), S.frame);
+      var wideRows = wide.entries.filter(function(e){ return e.guideCount > 0 && scanRowMatches(e); });
+      if(wideRows.length > rows.length){
+        msg = "Nothing under the current editor set, but " + wideRows.length + " base" +
+              (wideRows.length > 1 ? "s are" : " is") + " editable with the full set. " +
+              "Switch the editor set to \u201cAll editors\u201d above to see them.";
+      } else if(S.scanCons !== "any"){
+        msg = "No editable base in this sequence gives that consequence. Try another consequence, " +
+              "or check that the reading frame is right.";
+      } else {
+        msg = "No base in this sequence can be edited by the selected editors \u2014 " +
+              "usually no PAM within reach.";
+      }
+    }
+    box.innerHTML += '<div class="empty">' + esc(msg) + '</div>';
+    return;
+  }
+
+  var head = "<thead><tr><th>Base</th>" + (multi ? "<th>Family</th>" : "") +
+    "<th>Change</th><th>Consequence</th><th>Best editor</th>" +
+    "<th>Spacer + PAM</th><th class='num'>Pos</th><th class='num'>Byst.</th><th class='num'>Guides</th></tr></thead>";
+  var body = rows.map(function(e){
+    var g = e.best;
+    return '<tr tabindex="0" data-scan="' + e.index + '" data-fam="' + esc(e.family) +
+           '" title="Open this base in the Guides view">' +
+      '<td class="mono">' + e.position + " " + esc(e.base) + "</td>" +
+      (multi ? "<td>" + esc(e.family) + "</td>" : "") +
+      '<td class="mono">' + esc(e.base) + "\u2192" + esc(e.to) + "</td>" +
+      '<td class="tag-' + esc(e.effectClass) + '">' + esc(S.frame < 0 ? "\u2014" : (e.description || "\u2014")) + "</td>" +
+      "<td>" + esc(g.ed.id) + "</td>" +
+      '<td class="mono">' + esc(g.proto) + " " + esc(g.pam) + "</td>" +
+      '<td class="num">' + g.pos + (g.inPeak ? "" : "*") + "</td>" +
+      '<td class="num">' + (g.bys.length || "\u2014") + "</td>" +
+      '<td class="num">' + e.guideCount + "</td>" +
+    "</tr>";
+  }).join("");
+  box.innerHTML += '<div class="tablewrap scroll-y"><table class="scantable">' + head +
+                   "<tbody>" + body + "</tbody></table></div>" +
+    '<p class="hint" style="margin-top:12px">Each row is one editable base, showing its best-scoring guide. ' +
+    'Click a row to open that base in the Guides view and see every guide for it. ' +
+    'An asterisk on the position marks a target at the edge of the window rather than in the peak.' +
+    (unreachable > 0 ? "  " + unreachable + " editable base" + (unreachable > 1 ? "s have" : " has") +
+      " no usable guide, usually for want of a PAM in range." : "") + "</p>";
+}
+
+function renderGenomeBits(){
+  var gn = genome();
+  var el = $("otGenome");
+  if(el) el.textContent = gn.gg ? ("\u00b7 " + gn.label)
+       : (gn.id === "none" ? "\u00b7 choose a genome first"
+          : "\u00b7 not available for " + (gn.asm || gn.label));
+  var a = $("asmShow"); if(a) a.textContent = gn.asm || gn.label || "\u2014";
+  var nb = $("genomeNote");
+  if(nb){
+    nb.innerHTML = gn.note ? '<div class="banner warn">' + esc(gn.note) + "</div>" : "";
+    nb.hidden = !gn.note;
+  }
+  var ok = !!gn.gg;
+  var why = ok ? ""
+    : (gn.id === "none" ? "Choose a genome to search for off-targets"
+       : "GGGenome has no database for " + (gn.asm || gn.label) +
+         ", so off-target search is unavailable on this assembly. Switch to a supported build, or run Cas-OFFinder yourself.");
+  var all = $("otAll");
+  if(all){ all.disabled = !ok; all.title = why; }
+  var btns = document.querySelectorAll("#guides [data-ot]");
+  for(var i=0;i<btns.length;i++){ btns[i].disabled = !ok; btns[i].title = why; }
+  var fb = $("fetchBtn");
+  if(fb){
+    /* Ensembl serves most builds; one Ensembl does not serve is fetched from
+       NCBI instead, so either route counts as "coordinates available". */
+    var canFetch = !!(gn.ens || gn.ncbi);
+    fb.disabled = !canFetch;
+    fb.title = canFetch ? "" : "Choose a genome to look up a coordinate";
+  }
+}
+function render(){
+  HOVER.cache = {}; HOVER.guides = {};
+  recompute();
+  renderGuides();
+  renderTrack();
+  renderTable();
+  renderSummary();
+  if(S.tab === "scan") renderScan();
+  renderGenomeBits();
+}
+
+/* ===================== whole-sequence scan =====================
+   One row per editable base rather than per guide: for every A/T (ABE) or C/G
+   (CBE) in the sequence, find the best-scoring guide that reaches it and say
+   what the resulting codon change would be. This is the view that answers
+   "which residues here can I turn into a stop", which is the usual way into a
+   variant-modelling experiment. */
+
+/* A scan runs synchronously, so past a certain size it would freeze the tab.
+   Ask first rather than leaving someone staring at a dead page. */
+var SCAN_WARN_UNITS = 40000;
+
+function effectClassOf(changes){
+  if(!changes || !changes.length) return "none";
+  var stopGain = false, stopLoss = false, missense = false;
+  for(var i=0;i<changes.length;i++){
+    var c = changes[i];
+    if(c.silent) continue;
+    if(c.to === "*") stopGain = true;
+    else if(c.from === "*") stopLoss = true;
+    else missense = true;
+  }
+  if(stopGain) return "nonsense";
+  if(stopLoss) return "stoploss";
+  if(missense) return "missense";
+  return "silent";
+}
+function scanFamiliesActive(){
+  var out = [];
+  if(S.scanFam.ABE) out.push("ABE");
+  if(S.scanFam.CBE) out.push("CBE");
+  return out;
+}
+function scanWorkUnits(){
+  var fams = scanFamiliesActive(), eds = allEditors(), editable = 0;
+  for(var f=0;f<fams.length;f++){
+    var want = fams[f] === "ABE" ? {A:1,T:1} : {C:1,G:1};
+    for(var i=0;i<S.seq.length;i++) if(want[S.seq.charAt(i)]) editable++;
+  }
+  return editable * Math.max(1, eds.length);
+}
+function scanSequence(seq, families, editors, frame){
+  var entries = [], editable = 0, reachable = 0, totalGuides = 0, posSet = {};
+  for(var f=0; f<families.length; f++){
+    var fam = families[f];
+    var want = fam === "ABE" ? {A:1,T:1} : {C:1,G:1};
+    for(var i=0;i<seq.length;i++){
+      var b = seq.charAt(i);
+      if(!want[b]) continue;
+      editable++; posSet[i] = 1;
+      var gl = findGuides(seq, i, fam, editors);
+      if(!gl.length) continue;
+      for(var k=0;k<gl.length;k++) gl[k].score = score(gl[k], frame, seq, fam);
+      gl.sort(function(a,b){ return b.score - a.score; });
+      reachable++; totalGuides += gl.length;
+      var strand = (b === "A" || b === "C") ? "+" : "-";
+      var toBase = fam === "ABE" ? (b === "A" ? "G" : "C") : (b === "C" ? "T" : "A");
+      var ch = codonEffect(seq, frame, fam, strand, [i]);
+      entries.push({
+        index:i, position:i+1, base:b, family:fam, to:toBase,
+        best:gl[0], guideCount:gl.length,
+        effectClass: frame < 0 ? "none" : effectClassOf(ch),
+        description: (ch && ch.length) ? describeChange(ch[0]) : ""
+      });
+    }
+  }
+  entries.sort(function(a,b){
+    return a.index - b.index || (a.family < b.family ? -1 : a.family > b.family ? 1 : 0);
+  });
+  return { entries:entries, editable:editable, reachable:reachable,
+           totalGuides:totalGuides, positions:Object.keys(posSet).length };
+}
+function openScanRow(tr){
+  var idx = parseInt(tr.getAttribute("data-scan"), 10);
+  var fam = tr.getAttribute("data-fam");
+  if(fam && fam !== S.fam){ S.fam = fam; $("famSel").value = fam; }
+  S.target = idx;
+  $("posIn").value = String(idx + 1);
+  render();
+  switchTab("guides");
+}
+function scanTable(){
+  var rows = scanRows();
+  if(!rows.length) return null;
+  var out = [["position","base","family","change","consequence","effect_class",
+              "best_editor","spacer_5to3","pam","window_position","in_peak",
+              "bystanders","guides_total"]];
+  for(var i=0;i<rows.length;i++){
+    var e = rows[i], g = e.best;
+    out.push([e.position, e.base, e.family, e.base + ">" + e.to,
+              S.frame < 0 ? "" : (e.description || ""), e.effectClass,
+              g.ed.id, g.proto, g.pam, g.pos, g.inPeak ? "peak" : "edge",
+              g.bys.join("|") || "none", e.guideCount]);
+  }
+  return out;
+}
+function scanRowMatches(e){
+  return S.scanCons === "any" ? true : e.effectClass === S.scanCons;
+}
+function scanRows(){
+  if(!S.scan) return [];
+  return S.scan.entries.filter(function(e){ return e.guideCount > 0 && scanRowMatches(e); });
+}
+
+/* ===================== off-target search (GGGenome) =====================
+   GGGenome serves a plain sequence search over a chosen genome with mismatches, and
+   returns a 100-bp flanking snippet per hit in the SAME orientation as the
+   hit, with the matched genomic sequence sitting literally inside it. So the
+   PAM is the three characters following the match in the snippet, for either
+   strand, needing no coordinate arithmetic and no reverse-complementing.
+
+   A plain sequence search knows nothing about base editing. What makes a hit
+   matter is (a) whether the flanking PAM is one this editor can use at all,
+   and (b) whether the editor's window on that off-target protospacer contains
+   an editable base. A hit failing either cannot be edited by this guide. */
+var GG = { k:4, primaryOnly:true, cache:{} };
+
+/* A published artifact cannot open a connection to a third-party host, and the
+   platform offers no capability that grants one, so neither GGGenome nor
+   Ensembl can be called directly from a published page. Both are reached
+   through an endpoint the user controls: a thin proxy that forwards the
+   request and adds the CORS header. Left blank, the page calls the public
+   hosts directly, which works when the page is served from your own site or
+   opened as a local file. */
+var EP = { base:"" };
+function loadEndpoint(){
+  try{ var v = window.localStorage ? localStorage.getItem("umax.endpoint") : null;
+       if(v) EP.base = v; }catch(e){}
+}
+function saveEndpoint(){
+  try{ if(window.localStorage) localStorage.setItem("umax.endpoint", EP.base); }catch(e){}
+}
+function epBase(){ return (EP.base || "").replace(/\/+$/, ""); }
+
+/* GRCz11 is reachable through Ensembl, but the current assemblies are not, so a
+   newer build is fetched from NCBI instead. Chromosome-to-accession is resolved
+   from NCBI's own sequence report rather than hard-coded: a wrong accession
+   would silently return the wrong chromosome, and an assembly's accessions are
+   not something to guess at. The result is cached, since it never changes for a
+   fixed assembly accession. */
+var ACC = {};
+function ncbiPath(kind, rest){
+  var b = epBase();
+  if(!b) return null;                       /* NCBI cannot be called directly from a page */
+  return b + "/ncbi-" + kind + "/" + rest;
+}
+function loadAccessions(gn, cb){
+  if(ACC[gn.ncbi]) return cb(null, ACC[gn.ncbi]);
+  try{
+    var cached = window.localStorage ? localStorage.getItem("umax.acc." + gn.ncbi) : null;
+    if(cached){ ACC[gn.ncbi] = JSON.parse(cached); return cb(null, ACC[gn.ncbi]); }
+  }catch(e){}
+  var u = ncbiPath("datasets", "genome/accession/" + encodeURIComponent(gn.ncbi) + "/sequence_reports");
+  if(!u) return cb(new Error("needs the data endpoint"));
+  fetch(u, { headers:{ "Accept":"application/json" } })
+    .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(j){
+      var reports = (j && (j.reports || j.sequence_reports)) || [];
+      var map = {};
+      for(var i=0;i<reports.length;i++){
+        var rp = reports[i];
+        var name = rp.chr_name || rp.chromosome;
+        var acc = rp.refseq_accession || rp.genbank_accession;
+        if(!name || !acc) continue;
+        if(rp.role && rp.role !== "assembled-molecule") continue;
+        map[String(name).toUpperCase()] = acc;
+      }
+      if(!Object.keys(map).length) throw new Error("no chromosome accessions in NCBI's sequence report");
+      ACC[gn.ncbi] = map;
+      try{ if(window.localStorage) localStorage.setItem("umax.acc." + gn.ncbi, JSON.stringify(map)); }catch(e){}
+      cb(null, map);
+    })
+    .catch(cb);
+}
+
+function ggURL(spacer, k){
+  var path = genome().gg + "/" + k + "/nogap/" + encodeURIComponent(spacer) + ".json";
+  var b = epBase();
+  return b ? (b + "/gggenome/" + path) : ("https://gggenome.dbcls.jp/" + path);
+}
+function isAltScaffold(name){
+  return /_alt$|_random$|_fix$/i.test(name || "") || /^chrUn/i.test(name || "");
+}
+/* The PAM is the 3 nt immediately 3' of the match, in hit orientation.
+   The match is located by coordinate, not by searching the snippet: a
+   repetitive protospacer can occur more than once inside the 100-bp flank,
+   and a search would then read the PAM from the wrong copy without saying so.
+   Coordinates are 1-based inclusive, so the offset is position - snippet_pos. */
+function pamFromHit(h){
+  var snip = String(h.snippet || "").toUpperCase();
+  var sb = String(h.sbjct || "").toUpperCase();
+  if(!snip || !sb) return null;
+
+  var i = -1;
+  var pos = Number(h.position), sp = Number(h.snippet_pos);
+  if(isFinite(pos) && isFinite(sp)){
+    var o = pos - sp;
+    if(o >= 0 && snip.substr(o, sb.length) === sb) i = o;
+  }
+  if(i < 0){
+    /* No usable coordinates. Fall back to a search, but only where the match
+       is unique in the snippet: guessing between copies would be worse than
+       reporting nothing. */
+    var first = snip.indexOf(sb);
+    if(first < 0 || snip.indexOf(sb, first + 1) >= 0) return null;
+    i = first;
+  }
+  var pam = snip.substr(i + sb.length, 3);
+  return pam.length === 3 ? pam : null;
+}
+function analyseHits(g, results){
+  var editChar = g.ed.fam === "ABE" ? "A" : "C";
+  var rows = [], nAlt = 0, nNoPam = 0, nPerfect = 0;
+  for(var i=0;i<results.length;i++){
+    var h = results[i];
+    var alt = isAltScaffold(h.name);
+    if(alt){ nAlt++; if(GG.primaryOnly) continue; }
+    var pam = pamFromHit(h);
+    if(!pam || !pamOK(pam, g.ed.pam)){ nNoPam++; continue; }
+    var sb = String(h.sbjct || "").toUpperCase();
+    var mis = (h.mis || 0) + (h.del || 0) + (h.ins || 0);
+    if(mis === 0) nPerfect++;
+    var editable = [];
+    for(var w = g.ed.win[0]; w <= g.ed.win[1]; w++)
+      if(sb.charAt(w-1) === editChar) editable.push(w);
+    rows.push({ name:String(h.name||"?"), pos:h.position, strand:h.strand||"?",
+                mis:mis, sbjct:sb, pam:pam, editable:editable, alt:alt });
+  }
+  rows.sort(function(a,b){
+    return (b.editable.length?1:0) - (a.editable.length?1:0) || a.mis - b.mis;
+  });
+  return { rows:rows, total:results.length, alt:nAlt, noPam:nNoPam, perfect:nPerfect };
+}
+function fetchOffTargets(g, cb){
+  var key = g.proto + "|" + GG.k + "|" + (GG.primaryOnly ? "p" : "a");
+  if(GG.cache[key]) return cb(null, GG.cache[key]);
+  var done = false;
+  var timer = setTimeout(function(){
+    if(done) return; done = true;
+    cb(new Error("GGGenome did not answer within 30 seconds"));
+  }, 30000);
+  fetch(ggURL(g.proto, GG.k), { headers:{ "Accept":"application/json" } })
+    .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(j){
+      if(done) return;
+      /* The flag is set only once the response has been accepted and parsed.
+         Setting it before this throw would let the catch below discard the
+         error, leaving the panel waiting for a callback that never came. */
+      if(j && j.error && j.error !== "none") throw new Error(String(j.error));
+      var out = analyseHits(g, (j && j.results) || []);
+      done = true; clearTimeout(timer);
+      GG.cache[key] = out;
+      cb(null, out);
+    })
+    .catch(function(e){
+      if(done) return; done = true; clearTimeout(timer);
+      cb(e);
+    });
+}
+function otHTML(g, d){
+  var editChar = g.ed.fam === "ABE" ? "A" : "C";
+  var editable = [], off = [];
+  for(var i=0;i<d.rows.length;i++){
+    if(d.rows[i].mis === 0) continue;
+    off.push(d.rows[i]);
+    if(d.rows[i].editable.length) editable.push(d.rows[i]);
+  }
+  var head = '<div class="banner' + (editable.length ? " warn" : "") + '" style="margin-top:4px">' +
+    '<strong>' + off.length + '</strong> off-target site' + (off.length===1?"":"s") +
+    ' with a usable ' + esc(g.ed.pam) + ' PAM, of which <strong>' + editable.length +
+    '</strong> carry a ' + editChar + ' inside this editor\'s window and could therefore actually be edited.' +
+    (d.perfect ? ' ' + d.perfect + ' perfect match' + (d.perfect===1?"":"es") + ' (the on-target) excluded.' : '') +
+    (d.alt ? ' ' + d.alt + ' hit' + (d.alt===1?"":"s") + ' on alternate scaffolds ' +
+       (GG.primaryOnly ? 'excluded' : 'included') + '.' : '') +
+    (d.noPam ? ' ' + d.noPam + ' hit' + (d.noPam===1?"":"s") + ' discarded for lacking a usable PAM.' : '') +
+    '</div>';
+  if(!off.length) return head;
+  var rows = off.slice(0, 50).map(function(r){
+    var sp = "";
+    for(var k=1;k<=r.sbjct.length;k++){
+      var ch = r.sbjct.charAt(k-1);
+      sp += (r.editable.indexOf(k) >= 0) ? '<mark>' + ch + '</mark>' : ch;
+    }
+    return "<tr>" +
+      "<td>" + esc(r.name) + "</td>" +
+      '<td class="num">' + esc(String(r.pos)) + "</td>" +
+      '<td class="num">' + esc(r.strand) + "</td>" +
+      '<td class="num">' + r.mis + "</td>" +
+      '<td class="mono">' + sp + '<span class="pam"> ' + esc(r.pam) + "</span></td>" +
+      '<td class="num">' + (r.editable.length ? r.editable.map(function(w){return editChar+w;}).join(" ") : "\u2014") + "</td>" +
+    "</tr>";
+  }).join("");
+  return head +
+    '<div class="tablewrap" style="margin-top:8px"><table><thead><tr>' +
+    "<th>Sequence</th><th class='num'>Position</th><th class='num'>Strand</th><th class='num'>Mism.</th>" +
+    "<th>Off-target protospacer + PAM</th><th class='num'>Editable in window</th>" +
+    '</tr></thead><tbody>' + rows + "</tbody></table></div>" +
+    (off.length > 50 ? '<p class="hint" style="margin-top:6px">Showing the first 50 of ' + off.length + '.</p>' : "");
+}
+/* A browser deliberately hides from script whether a cross-origin request
+   failed because the response carried no CORS header or because the page was
+   never allowed to open the connection. Both arrive as the same opaque
+   "Failed to fetch". A no-cors probe separates them: it is dispatched whenever
+   the page may contact the host at all, and resolves opaquely. So probe
+   resolving means reachable-but-unreadable (a CORS header is missing, and a
+   trivial proxy fixes it); probe failing means the connection itself was
+   refused (the page may not call third-party hosts, or the host is down). */
+function probeReachable(url, cb){
+  var done = false;
+  var t = setTimeout(function(){ if(done) return; done = true; cb("timeout"); }, 15000);
+  function settle(v){ if(done) return; done = true; clearTimeout(t); cb(v); }
+  try{
+    fetch(url, { mode:"no-cors" }).then(function(){ settle("reachable"); },
+                                        function(){ settle("blocked"); });
+  }catch(e){ settle("blocked"); }
+}
+
+function runOffTarget(idx){
+  var g = S.rendered && S.rendered[idx];
+  if(!g) return;
+  if(!genome().gg){ toast("Choose a genome first"); return; }
+  var boxes = document.querySelectorAll('[data-otbox="' + idx + '"]');
+  if(!boxes.length) return;
+  var box = boxes[0];
+  box.innerHTML = '<div class="banner" style="margin-top:4px"><span class="spin"></span> Searching ' + esc(genome().label) + ' for sites within ' + GG.k + ' mismatches\u2026</div>';
+  fetchOffTargets(g, function(err, d){
+    if(err){
+      var msg = esc(err.message || String(err));
+      var httpish = /HTTP \d|did not answer|invalid|error/i.test(err.message || "");
+      box.innerHTML = '<div class="banner bad" style="margin-top:4px">' +
+        '<strong>Off-target search unavailable.</strong> ' + msg +
+        (httpish ? '' : ' <span class="spin"></span> Working out why\u2026') + '</div>';
+      if(httpish) return;
+      probeReachable(ggURL(g.proto, GG.k), function(state){
+        var why;
+        if(state === "reachable"){
+          why = '<strong><code>gggenome.dbcls.jp</code> answered, but without the header a browser needs to let this page read the reply.</strong> ' +
+                'That is a CORS restriction on GGGenome\'s side, not a fault here, and it cannot be worked around from the page. ' +
+                'Routing the same request through a small endpoint of your own, which adds the header, is enough \u2014 ' +
+                'no genome or index needed on your side.';
+        } else if(state === "blocked"){
+          why = '<strong>The page could not open a connection to <code>gggenome.dbcls.jp</code> at all.</strong> ' +
+                'Most likely a published artifact is not permitted to call third-party hosts, in which case the search ' +
+                'has to run behind your own endpoint regardless of what GGGenome allows.';
+        } else {
+          why = '<code>gggenome.dbcls.jp</code> did not respond in time, so this may simply be a slow moment rather than a restriction. Worth retrying.';
+        }
+        box.innerHTML = '<div class="banner bad" style="margin-top:4px">' +
+          '<strong>Off-target search unavailable.</strong> ' + msg + '<br>' + why +
+          '<br>Meanwhile the CRISPOR link below does the same job by hand.</div>';
+      });
+      return;
+    }
+    box.innerHTML = otHTML(g, d);
+  });
+}
+
+/* ===================== hover preview =====================
+   Hovering a base designs for it without committing: the same search a click
+   would run, shown in a card that follows the cursor. Results are memoised per
+   base, family, editor set and genome, so sweeping along a sequence does not
+   redo work. A click still commits the target. */
+var HOVER = { el:null, cache:{}, guides:{}, lastIdx:-1, committed:null };
+
+function hoverKey(idx){
+  return idx + "|" + (famForBase(S.seq.charAt(idx)) || "-") + "|" + S.set + "|" +
+         S.genome + "|" + S.frame + "|" + CUSTOM.length;
+}
+/* The best guide reaching this base, or null. Memoised: a mousemove sweep
+   would otherwise redo the whole search for every pixel. */
+function hoverBest(idx){
+  var k = hoverKey(idx);
+  if(HOVER.guides.hasOwnProperty(k)) return HOVER.guides[k];
+  var b = S.seq.charAt(idx);
+  var fam = famForBase(b);
+  var best = null;
+  if(fam){
+    var gl = findGuides(S.seq, idx, fam, allEditors());
+    for(var i=0;i<gl.length;i++) gl[i].score = score(gl[i], S.frame, S.seq, fam);
+    gl.sort(function(x,y){ return y.score - x.score; });
+    best = gl.length ? gl[0] : null;
+    HOVER.guides[k + "|n"] = gl.length;
+  } else {
+    HOVER.guides[k + "|n"] = 0;
+  }
+  HOVER.guides[k] = best;
+  return best;
+}
+function hoverCount(idx){ return HOVER.guides[hoverKey(idx) + "|n"] || 0; }
+
+/* Window, peak and bystander positions of a guide, in plus-strand coordinates. */
+function overlaySets(g){
+  var win = {}, peak = {}, bys = {};
+  if(g){
+    for(var w = g.ed.win[0]; w <= g.ed.win[1]; w++){
+      var idxWork = g.start + w - 1;
+      var plus = g.strand === "+" ? idxWork : (S.seq.length - 1 - idxWork);
+      if(w >= g.ed.peak[0] && w <= g.ed.peak[1]) peak[plus] = 1; else win[plus] = 1;
+    }
+    for(var k=0;k<g.bysPlus.length;k++) bys[g.bysPlus[k]] = 1;
+  }
+  return { win:win, peak:peak, bys:bys };
+}
+/* Repaint the track's shading in place. Re-rendering would be simpler but would
+   drop the element under the cursor and make the hover flicker. */
+function paintOverlay(sets, hoverIdx){
+  var els = document.querySelectorAll("#track .base");
+  for(var i=0;i<els.length;i++){
+    var el = els[i], idx = parseInt(el.getAttribute("data-i"), 10);
+    var isPeak = !!sets.peak[idx], isWin = !isPeak && !!sets.win[idx];
+    el.classList.toggle("inpeak", isPeak);
+    el.classList.toggle("inwin", isWin);
+    el.classList.toggle("isbys", !!sets.bys[idx]);
+    el.classList.toggle("hovertarget", hoverIdx === idx);
+  }
+}
+
+function hoverCard(){
+  if(!HOVER.el){
+    var d = document.createElement("div");
+    d.style.cssText = "position:fixed;z-index:60;max-width:330px;pointer-events:none;" +
+      "background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;" +
+      "padding:10px 12px;font-size:12.5px;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.22);display:none";
+    document.body.appendChild(d);
+    HOVER.el = d;
+  }
+  return HOVER.el;
+}
+function hoverPreviewFor(idx){
+  var key = idx + "|" + S.fam + "|" + S.set + "|" + S.genome + "|" + S.frame + "|" + CUSTOM.length;
+  if(HOVER.cache[key]) return HOVER.cache[key];
+  var b = S.seq.charAt(idx);
+  var fam = famForBase(b);
+  var html;
+  if(!fam){
+    html = '<strong>' + (idx+1) + " " + esc(b) + "</strong><br>Not an editable base.";
+  } else {
+    var g0 = hoverBest(idx), nGuides = hoverCount(idx);
+    var gl = g0 ? [g0] : [];
+    var toBase = fam === "ABE" ? (b === "A" ? "G" : "C") : (b === "C" ? "T" : "A");
+    var switches = fam !== S.fam
+      ? '<div style="color:var(--accent)">Selecting it switches to ' +
+        (fam === "ABE" ? "A\u2192G / T\u2192C" : "C\u2192T / G\u2192A") + "</div>"
+      : "";
+    var headline = "<strong>" + (idx+1) + " " + esc(b) + "\u2192" + esc(toBase) + "</strong>";
+    if(!gl.length){
+      html = headline + switches + "<br>No guide reaches this base \u2014 no PAM in range for the selected editors.";
+    } else {
+      var g = gl[0];
+      var strand = (b === "A" || b === "C") ? "+" : "-";
+      var ch = codonEffect(S.seq, S.frame, fam, strand, [idx]);
+      html = headline + switches +
+        '<div style="font-family:var(--font-mono);letter-spacing:.05em;margin:6px 0 4px;word-break:break-all">' +
+          spacerHTML(g) + "</div>" +
+        "<div>" + esc(g.ed.id) + " \u00b7 position " + g.pos + (g.inPeak ? " (peak)" : " (edge)") +
+          " \u00b7 " + (g.bys.length ? g.bys.length + " bystander" + (g.bys.length > 1 ? "s" : "") : "clean") + "</div>" +
+        (ch && ch.length ? "<div>" + esc(describeChange(ch[0])) + "</div>" : "") +
+        '<div style="color:var(--faint);margin-top:4px">' + nGuides + " guide" + (nGuides > 1 ? "s" : "") +
+          " total \u00b7 click to open</div>";
+    }
+  }
+  HOVER.cache[key] = html;
+  return html;
+}
+function showHover(idx, ev){
+  var el = hoverCard();
+  if(idx !== HOVER.lastIdx){
+    HOVER.lastIdx = idx;
+    el.innerHTML = hoverPreviewFor(idx);
+    var g = hoverBest(idx);
+    /* Preview the guide's footprint on the sequence itself, without
+       committing: the selected guide's shading returns on mouse-out. */
+    paintOverlay(g ? overlaySets(g) : { win:{}, peak:{}, bys:{} }, idx);
+  }
+  el.style.display = "block";
+  var pad = 14, w = el.offsetWidth, h = el.offsetHeight;
+  var x = ev.clientX + pad, y = ev.clientY + pad;
+  if(x + w > window.innerWidth - 8) x = ev.clientX - w - pad;
+  if(y + h > window.innerHeight - 8) y = ev.clientY - h - pad;
+  el.style.left = Math.max(8, x) + "px";
+  el.style.top = Math.max(8, y) + "px";
+}
+function hideHover(){
+  if(HOVER.el) HOVER.el.style.display = "none";
+  if(HOVER.lastIdx !== -1){
+    HOVER.lastIdx = -1;
+    paintOverlay(HOVER.committed || { win:{}, peak:{}, bys:{} }, -1);
+  }
+}
+
+/* ===================== export ===================== */
+function guideRows(list, label){
+  var rows = [["target","edit","editor","score","strand","spacer_5to3","pam","target_position",
+               "in_peak","window","bystander_positions","gc_percent","context_5prime","protein_consequence","note"]];
+  for(var i=0;i<list.length;i++){
+    var g = list[i];
+    var ctxSeq = label ? label.seq : S.seq, fr = label ? label.frame : S.frame, fam = label ? label.fam : S.fam;
+    var cons = "";
+    if(fr >= 0){
+      var all = codonEffect(ctxSeq, fr, fam, g.strand, [g.targetPlus].concat(g.bysPlus));
+      if(all && all.length) cons = all.map(describeChange).join("; ");
+    }
+    rows.push([
+      label ? label.name : ("pos" + (S.target+1)),
+      label ? label.dir : ((S.fam==="ABE") ? (S.seq.charAt(S.target)==="A"?"A>G":"T>C") : (S.seq.charAt(S.target)==="C"?"C>T":"G>A")),
+      g.ed.id, g.score, g.strand==="+"?"sense":"antisense", g.proto, g.pam, g.pos,
+      g.inPeak ? "peak" : "edge",
+      g.ed.win[0] + "-" + g.ed.win[1],
+      g.bys.join("|") || "none",
+      g.gc.toFixed(0), g.ctx5,
+      cons, (g.ed.use || "").replace(/\t/g," ")
+    ]);
+  }
+  return rows;
+}
+function toTSV(rows){
+  return rows.map(function(r){ return r.join("\t"); }).join("\n");
+}
+function toCSV(rows){
+  return rows.map(function(r){
+    return r.map(function(c){
+      var s = (c === null || c === undefined) ? "" : String(c);
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }).join(",");
+  }).join("\r\n");
+}
+
+/* The artifact viewer mediates file saves through the downloads capability;
+   a plain <a download> or blob: URL does nothing here. DL is null until the
+   capability resolves, and stays null where saving is unavailable. */
+var DL = null, dlReady = false;
+function initDownloads(){
+  if(!(window.claude && typeof window.claude.use === "function")){ markDownloads(); return; }
+  try{
+    window.claude.use("downloads").then(function(ns){
+      DL = ns || null; markDownloads();
+    }, function(){ markDownloads(); });
+  }catch(e){ markDownloads(); }
+}
+function markDownloads(){
+  dlReady = true;
+  var ids = ["dlTsv","bDl","templateBtn"];
+  for(var i=0;i<ids.length;i++){
+    var b = $(ids[i]);
+    if(!b) continue;
+    if(DL){
+      b.disabled = false;
+      b.title = "Save as CSV";
+    } else {
+      b.disabled = true;
+      b.title = "Saving files is not available in this view \u2014 use Copy TSV and paste into a spreadsheet";
+    }
+  }
+}
+/* `name` must end in an allowed extension; csv is the right one for a table. */
+function download(name, text){
+  if(!DL){
+    toast(dlReady ? "Saving unavailable here \u2014 use Copy TSV" : "Still connecting \u2014 try again in a moment");
+    return;
+  }
+  DL.save({ filename: name, data: text }).then(function(){
+    toast("Saved " + name);
+  }, function(err){
+    var code = (err && err.code) || "unavailable";
+    if(code === "declined") return;
+    if(code === "rate_limited") return toast("Too many save prompts \u2014 wait a moment and retry");
+    if(code === "too_large")   return toast("That file is too large to save here");
+    if(code === "host_unavailable")
+      return toast("This app cannot save files \u2014 open the page in a browser");
+    toast("Could not save \u2014 use Copy TSV instead");
+  });
+}
+function copyText(txt, msg){
+  function fallback(){
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.cssText = "position:fixed;top:-2000px;left:0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast(ok ? msg : "Could not copy automatically");
+    }catch(e){ toast("Could not copy automatically"); }
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(txt).then(function(){ toast(msg); }, fallback);
+    else fallback();
+  }catch(e){ fallback(); }
+}
+var toastEl = null, toastTimer = null;
+function toast(m){
+  if(!toastEl){ toastEl = document.createElement("div"); toastEl.className = "toast"; document.body.appendChild(toastEl); }
+  toastEl.textContent = m; toastEl.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.hidden = true; }, 2400);
+}
+
+/* ===================== batch ===================== */
+/* Split one row on tabs, or on commas respecting double-quoted fields. */
+function splitRow(line){
+  if(line.indexOf("\t") >= 0) return line.split("\t");
+  if(line.indexOf(",") < 0) return line.split(/\s{2,}/);
+  var out = [], cur = "", q = false;
+  for(var i=0;i<line.length;i++){
+    var c = line.charAt(i);
+    if(q){
+      if(c === '"'){
+        if(line.charAt(i+1) === '"'){ cur += '"'; i++; }
+        else q = false;
+      } else cur += c;
+    } else if(c === '"') q = true;
+    else if(c === ","){ out.push(cur); cur = ""; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+function runBatch(text){
+  var lines = (text || "").split(/\r?\n/).filter(function(l){
+    /* A comment that contained a comma comes back from a CSV writer wrapped
+       in double quotes, so look past a leading quote before testing for #. */
+    var t = l.trim().replace(/^"+/, "");
+    return t.length && t.charAt(0) !== "#";
+  });
+  if(!lines.length){ S.batch = []; renderBatch(); renderSummary(); return; }
+
+  /* skip a header row */
+  var first = lines[0].toLowerCase();
+  if(/\bname\b/.test(first) && /\bseq/.test(first)) lines = lines.slice(1);
+
+  var out = [], eds = allEditors();
+  for(var i=0;i<lines.length;i++){
+    var cols = splitRow(lines[i]).map(function(c){ return c.trim(); });
+    var name = cols[0] || ("target_" + (i+1));
+    var rawSeq = cols[1] || "";
+    var rec = { name:name, error:null, guides:[] };
+
+    var mk = parseMarker(rawSeq);
+    var seq, index, fam, dir, frame = -1;
+
+    if(mk){
+      seq = mk.seq; index = mk.index; fam = mk.fam; dir = mk.dir;
+      if(cols[2] !== undefined && cols[2] !== "" && /^[012]$/.test(cols[2])) frame = parseInt(cols[2],10);
+    } else {
+      seq = clean(rawSeq);
+      dir = (cols[2] || "").toUpperCase().replace(/\s|-|>/g, function(c){ return c===">"?">":""; });
+      if(!/^[ACGT]>[ACGT]$/.test(dir)){
+        var m2 = /([ACGT])\s*>\s*([ACGT])/i.exec(cols[2] || "");
+        dir = m2 ? (m2[1]+">"+m2[2]).toUpperCase() : "";
+      }
+      fam = famForDir(dir);
+      index = parseInt(cols[3], 10) - 1;
+      if(cols[4] !== undefined && /^[012]$/.test(cols[4])) frame = parseInt(cols[4],10);
+      if(!fam)            rec.error = "No [X>Y] marker and no usable edit column";
+      else if(isNaN(index)) rec.error = "No [X>Y] marker and no position column";
+    }
+
+    if(!rec.error){
+      if(!seq.length) rec.error = "Empty or unreadable sequence";
+      else if(index < 0 || index >= seq.length) rec.error = "Position " + (index+1) + " is outside the sequence (" + seq.length + " nt)";
+      else {
+        var at = seq.charAt(index), want = dir.charAt(0);
+        if(at !== want) rec.error = "Position " + (index+1) + " is " + at + ", not the " + want + " the edit declares";
+      }
+    }
+
+    if(!rec.error){
+      rec.seq = seq; rec.index = index; rec.fam = fam; rec.dir = dir; rec.frame = frame;
+      var gl = findGuides(seq, index, fam, eds);
+      for(var k=0;k<gl.length;k++) gl[k].score = score(gl[k], frame, seq, fam);
+      gl.sort(function(a,b){ return b.score - a.score; });
+      rec.guides = gl;
+    }
+    out.push(rec);
+  }
+  S.batch = out;
+  renderBatch();
+  renderSummary();
+
+  var bad = out.filter(function(r){ return r.error; }).length;
+  var none = out.filter(function(r){ return !r.error && !r.guides.length; }).length;
+  $("batchMsg").innerHTML = '<div class="banner' + (bad ? " warn" : "") + '">' +
+    out.length + " target" + (out.length>1?"s":"") + " processed \u00b7 " +
+    (out.length - bad - none) + " with guides" +
+    (none ? " \u00b7 " + none + " with none" : "") +
+    (bad ? " \u00b7 " + bad + " could not be read" : "") +
+    '. Results are in the Batch results tab.</div>';
+  switchTab("batch");
+}
+function batchRows(){
+  var rows = null;
+  for(var i=0;i<S.batch.length;i++){
+    var r = S.batch[i];
+    if(r.error || !r.guides.length) continue;
+    var take = S.bAll ? r.guides : r.guides.slice(0,1);
+    var sub = guideRows(take, r);
+    if(!rows) rows = [sub[0]];
+    rows = rows.concat(sub.slice(1));
+  }
+  return rows;
+}
+
+/* ===================== coordinate fetch ===================== */
+var FLANK = 60;
+function fetchRegion(){
+  var chr = ($("chrIn").value || "").trim().replace(/^chr/i, "");
+  var bp = parseInt(($("bpIn").value || "").replace(/[^0-9]/g,""), 10);
+  var dir = $("dirSel").value;
+  var msg = $("coordMsg");
+
+  if(!chr || isNaN(bp) || bp < 1){
+    msg.innerHTML = '<div class="banner bad">Enter a chromosome and a 1-based position.</div>';
+    return;
+  }
+  var from = Math.max(1, bp - FLANK), to = bp + FLANK;
+  var gn = genome();
+  var viaNCBI = !!gn.ncbi;
+  var source = viaNCBI ? "NCBI" : "Ensembl";
+
+  if(viaNCBI && !epBase()){
+    msg.innerHTML = '<div class="banner bad"><strong>' + esc(gn.asm) + ' needs the data endpoint.</strong> ' +
+      'Ensembl does not serve this assembly, so the sequence comes from NCBI, which a page cannot call directly. ' +
+      'Set a base URL at the top of the page and give your proxy an <code>/ncbi-datasets/</code> and an ' +
+      '<code>/ncbi-eutils/</code> path &mdash; the contract is under Method &amp; limits.</div>';
+    return;
+  }
+
+  msg.innerHTML = '<div class="banner"><span class="spin"></span> Fetching ' + esc(chr) + ":" + from + "\u2013" + to +
+                  ' from ' + source + '\u2026</div>';
+  $("fetchBtn").disabled = true;
+
+  var done = false;
+  var timer = setTimeout(function(){
+    if(done) return;
+    done = true;
+    $("fetchBtn").disabled = false;
+    msg.innerHTML = '<div class="banner bad">' + source +
+      ' did not answer within 25 seconds. Paste the region into Sequence mode instead.</div>';
+  }, 25000);
+
+  function ensemblText(){
+    var epath = "sequence/region/" + encodeURIComponent(gn.ens) + "/" + encodeURIComponent(chr) +
+                ":" + from + ".." + to + "?content-type=text/plain" +
+                (gn.asm ? ";coord_system_version=" + encodeURIComponent(gn.asm) : "");
+    var eb = epBase();
+    var url = eb ? (eb + "/ensembl/" + epath) : ("https://rest.ensembl.org/" + epath);
+    return fetch(url, { headers:{ "Accept":"text/plain" } }).then(function(r){
+      if(!r.ok) throw new Error("Ensembl returned HTTP " + r.status);
+      return r.text();
+    });
+  }
+  function ncbiText(){
+    return new Promise(function(resolve, reject){
+      loadAccessions(gn, function(err, map){
+        if(err) return reject(new Error("Could not read NCBI's sequence report: " + (err.message || err)));
+        var acc = map[chr.toUpperCase()];
+        if(!acc) return reject(new Error('NCBI lists no chromosome "' + chr + '" in ' + gn.asm +
+          ". Known: " + Object.keys(map).sort().join(", ")));
+        var u = ncbiPath("eutils", "efetch.fcgi?db=nuccore&id=" + encodeURIComponent(acc) +
+          "&seq_start=" + from + "&seq_stop=" + to + "&rettype=fasta&retmode=text");
+        fetch(u, { headers:{ "Accept":"text/plain" } }).then(function(r){
+          if(!r.ok) throw new Error("NCBI returned HTTP " + r.status);
+          return r.text();
+        }).then(resolve, reject);
+      });
+    });
+  }
+
+  (viaNCBI ? ncbiText() : ensemblText())
+    .then(function(txt){
+      if(done) return;
+      done = true; clearTimeout(timer);
+      $("fetchBtn").disabled = false;
+      var seq = clean(txt);
+      if(seq.length < 40) throw new Error(source + " returned no usable sequence for that region");
+
+      var idx = bp - from;                 /* 0-based index of the requested position */
+      var at = seq.charAt(idx);
+      var want = dir.charAt(0);
+
+      S.seq = seq;
+      S.fam = famForDir(dir);
+      $("famSel").value = S.fam;
+      S.target = idx;
+      $("seqIn").value = seq;
+      $("posIn").value = String(idx + 1);
+      render();
+
+      if(at !== want){
+        msg.innerHTML = '<div class="banner warn">Fetched ' + esc(chr) + ":" + from + "\u2013" + to +
+          '. The reference base at ' + esc(chr) + ":" + bp + ' is <strong>' + esc(at) + '</strong>, not the ' +
+          esc(want) + ' your direction declares &mdash; check the position, the strand, or whether you meant the reverse complement.</div>';
+      } else {
+        msg.innerHTML = '<div class="banner">Fetched ' + esc(chr) + ":" + from + "\u2013" + to +
+          ' (' + esc(gn.asm || gn.label) + '). Reference base at ' + esc(chr) + ":" + bp + ' is ' + esc(at) +
+          ', selected as base ' + (idx+1) + ' of the region. Set a reading frame if you need codon consequences.</div>';
+      }
+      switchTab("guides");
+    })
+    .catch(function(err){
+      if(done) return;
+      done = true; clearTimeout(timer);
+      $("fetchBtn").disabled = false;
+      msg.innerHTML = '<div class="banner bad"><strong>Could not reach ' + source + '.</strong> ' + esc(err.message || String(err)) +
+        '<br>This page cannot hold a genome reference itself, so coordinate lookup depends on ' +
+        (viaNCBI ? '<code>api.ncbi.nlm.nih.gov</code> and <code>eutils.ncbi.nlm.nih.gov</code>'
+                 : '<code>rest.ensembl.org</code>') + ' being reachable through your endpoint. ' +
+        'Paste the region into Sequence mode instead &mdash; everything else works the same way.</div>';
+    });
+}
+
+/* ===================== tabs ===================== */
+var TABS = ["guides","scan","table","batch","editors","summary","help"];
+var PANELS = { guides:"p-guides", scan:"p-scan", table:"p-table", batch:"p-batchres",
+               editors:"p-editors", summary:"p-summary", help:"p-help" };
+function switchTab(name){
+  S.tab = name;
+  if(name === "scan") renderScan();
+  for(var i=0;i<TABS.length;i++){
+    var t = TABS[i];
+    var btn = $("t-" + (t==="batch" ? "batch" : t));
+    var pan = $(PANELS[t]);
+    if(btn) btn.setAttribute("aria-selected", t===name ? "true" : "false");
+    if(pan) pan.hidden = (t !== name);
+  }
+}
+
+/* ===================== events ===================== */
+function bind(){
+  /* input mode */
+  var segBtns = document.querySelectorAll("[data-mode]");
+  for(var i=0;i<segBtns.length;i++){
+    segBtns[i].addEventListener("click", function(){
+      var m = this.getAttribute("data-mode");
+      S.mode = m;
+      for(var j=0;j<segBtns.length;j++)
+        segBtns[j].setAttribute("aria-pressed", segBtns[j] === this ? "true" : "false");
+      $("paneSeq").hidden   = m !== "seq";
+      $("paneCoord").hidden = m !== "coord";
+      $("paneBatch").hidden = m !== "batch";
+    });
+  }
+
+  $("seqIn").addEventListener("input", function(){
+    var raw = this.value;
+    var mk = parseMarker(raw);
+    if(mk){
+      S.seq = mk.seq; S.target = mk.index; S.fam = mk.fam;
+      $("famSel").value = mk.fam;
+      $("posIn").value = String(mk.index + 1);
+      toast("Marker read: " + mk.dir + " at base " + (mk.index + 1));
+      render();
+      return;
+    }
+    var c = clean(raw);
+    if(c !== S.seq){
+      S.seq = c;
+      if(S.target >= c.length) S.target = -1;
+      render();
+    }
+  });
+
+  var gsel = $("genomeSel");
+  var gopts = [];
+  for(var gi=0; gi<GENOMES.length; gi++)
+    gopts.push('<option value="' + esc(GENOMES[gi].id) + '">' + esc(GENOMES[gi].label) + '</option>');
+  gsel.innerHTML = gopts.join("");
+  gsel.value = S.genome;
+  gsel.addEventListener("change", function(){
+    S.genome = this.value;
+    try{ if(window.localStorage) localStorage.setItem("umax.genome", S.genome); }catch(e){}
+    GG.cache = {};   /* hits belong to a genome */
+    render();        /* the provenance penalty depends on which genome it is */
+  });
+  $("famSel").addEventListener("change", function(){ S.fam = this.value; render(); });
+  $("setSel").addEventListener("change", function(){ S.set = this.value; renderEditors(); render(); });
+  $("frameSel").addEventListener("change", function(){ S.frame = parseInt(this.value,10); render(); });
+  $("posIn").addEventListener("input", function(){
+    var n = parseInt(this.value, 10);
+    if(n >= 1 && n <= S.seq.length){ S.target = n - 1; setFamilyFor(S.target); render(); }
+  });
+
+  $("track").addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest(".base") : null;
+    if(!b) return;
+    S.target = parseInt(b.getAttribute("data-i"), 10);
+    setFamilyFor(S.target);
+    $("posIn").value = String(S.target + 1);
+    render();
+  });
+  var trackEl = $("track");
+  trackEl.addEventListener("mousemove", function(ev){
+    var b = ev.target.closest ? ev.target.closest(".base") : null;
+    if(!b){ hideHover(); return; }
+    showHover(parseInt(b.getAttribute("data-i"), 10), ev);
+  });
+  trackEl.addEventListener("mouseleave", hideHover);
+  trackEl.addEventListener("focusin", function(ev){
+    var b = ev.target.closest ? ev.target.closest(".base") : null;
+    if(!b) return;
+    var r = b.getBoundingClientRect();
+    showHover(parseInt(b.getAttribute("data-i"), 10), { clientX:r.left, clientY:r.bottom });
+  });
+  trackEl.addEventListener("focusout", hideHover);
+  window.addEventListener("scroll", hideHover, true);
+
+  $("mapGuide").addEventListener("change", function(){
+    S.overlay = parseInt(this.value, 10) || 0;
+    renderTrack();
+  });
+
+  /* filters */
+  function f(id, key, isBool){
+    $(id).addEventListener("change", function(){
+      S.f[key] = isBool ? this.checked : this.value;
+      renderGuides(); renderTrack(); renderTable(); renderSummary();
+    });
+  }
+  f("fPam","pam"); f("fBys","bys"); f("fPrec","prec"); f("fGc","gc");
+  f("fPos","pos"); f("fScore","score"); f("fSort","sort");
+  f("fHomo","homo",true); f("fCondense","condense",true);
+
+  /* copy buttons inside guide cards */
+  $("guides").addEventListener("click", function(ev){
+    var t = ev.target.closest ? ev.target.closest("[data-ot]") : null;
+    if(t){ runOffTarget(parseInt(t.getAttribute("data-ot"),10)); return; }
+    var b = ev.target.closest ? ev.target.closest("[data-copy]") : null;
+    if(!b) return;
+    copyText(b.getAttribute("data-copy"), "Copied");
+  });
+  $("epSave").addEventListener("click", function(){
+    var v = ($("epIn").value || "").trim();
+    if(v && !/^https:\/\//i.test(v)){
+      $("epMsg").innerHTML = '<div class="banner bad">The endpoint must be an https:// URL.</div>';
+      return;
+    }
+    EP.base = v; saveEndpoint(); GG.cache = {};
+    $("epMsg").innerHTML = v
+      ? '<div class="banner">Requests will go to <code>' + esc(epBase()) + '</code>. Try a guide\'s off-target check.</div>'
+      : '<div class="banner">Cleared. The public hosts will be called directly, which only works outside a published artifact.</div>';
+  });
+  $("epClear").addEventListener("click", function(){
+    EP.base = ""; $("epIn").value = ""; saveEndpoint(); GG.cache = {};
+    $("epMsg").innerHTML = '<div class="banner">Cleared.</div>';
+  });
+  $("otK").addEventListener("change", function(){ GG.k = parseInt(this.value,10); });
+  $("otPrimary").addEventListener("change", function(){ GG.primaryOnly = this.checked; });
+  $("otAll").addEventListener("click", function(){
+    var n = (S.rendered || []).length;
+    if(!n) return toast("No guides to check");
+    var i = 0;
+    $("otStatus").textContent = "checking 1 of " + n + "\u2026";
+    (function next(){
+      if(i >= n){ $("otStatus").textContent = "checked " + n; return; }
+      $("otStatus").textContent = "checking " + (i+1) + " of " + n + "\u2026";
+      runOffTarget(i);
+      i++;
+      setTimeout(next, 1200);     /* spaced out: a shared public service */
+    })();
+  });
+
+  $("copyTsv").addEventListener("click", function(){
+    var list = filtered();
+    if(!list.length) return toast("Nothing to copy");
+    copyText(toTSV(guideRows(list, null)), list.length + " guides copied as TSV");
+  });
+  $("dlTsv").addEventListener("click", function(){
+    var list = filtered();
+    if(!list.length) return toast("Nothing to download");
+    download("umax-guides.csv", toCSV(guideRows(list, null)));
+  });
+
+  /* tabs */
+  for(var t=0;t<TABS.length;t++){
+    (function(name){
+      var btn = $("t-" + name);
+      if(btn) btn.addEventListener("click", function(){ switchTab(name); });
+    })(TABS[t]);
+  }
+
+  /* batch */
+  function scanFamToggle(id, fam){
+    $(id).addEventListener("change", function(){
+      S.scanFam[fam] = this.checked;
+      S.scanConfirmed = false;
+      renderScan();
+    });
+  }
+  scanFamToggle("scanABE", "ABE");
+  scanFamToggle("scanCBE", "CBE");
+  $("scanCons").addEventListener("change", function(){ S.scanCons = this.value; renderScan(); });
+  $("scanresults").addEventListener("click", function(ev){
+    var tr = ev.target.closest ? ev.target.closest("[data-scan]") : null;
+    if(!tr) return;
+    openScanRow(tr);
+  });
+  $("scanresults").addEventListener("keydown", function(ev){
+    if(ev.key !== "Enter" && ev.key !== " ") return;
+    var tr = ev.target.closest ? ev.target.closest("[data-scan]") : null;
+    if(!tr) return;
+    ev.preventDefault();
+    openScanRow(tr);
+  });
+  $("scanCopy").addEventListener("click", function(){
+    var r = scanTable();
+    if(!r) return toast("Nothing to copy");
+    copyText(toTSV(r), scanRows().length + " rows copied as TSV");
+  });
+  $("scanDl").addEventListener("click", function(){
+    var r = scanTable();
+    if(!r) return toast("Nothing to download");
+    download("bemodel-scan.csv", toCSV(r));
+  });
+  $("runBatch").addEventListener("click", function(){ runBatch($("batchIn").value); });
+  $("batchExample").addEventListener("click", function(){
+    $("batchIn").value =
+      "name\tsequence\tframe\n" +
+      "demo_Q7stop\tATGGCATCCGAGTTCAAGCGAGGCTACACCAAGAGGCTGAACTG[C>T]TCAGATGTGCCTCAGTTTGACAAGCTACAGGCTACGTGGAACCCAGAGTACAGCTGA\t0\n" +
+      "demo_K13E\tATGGCATCCGAGTTCAAGCGAGGCTACACCA[A>G]GAGGCTGAACTGCTCAGATGTGCCTCAGTTTGACAAGCTACAGGCTACGTGGAACCCAGAGTACAGCTGA\t0\n" +
+      "demo_bycoord\tATGGCATCCGAGTTCAAGCGAGGCTACACCAAGAGGCTGAACTGCTCAGATGTGCCTCAGTTTGACAAGCTACAGGCTACGTGGAACCCAGAGTACAGCTGA\tC>T\t19\t0\n";
+    toast("Batch example loaded \u2014 press Run batch");
+  });
+  $("templateBtn").addEventListener("click", function(){
+    download("umax-batch-template.csv", toCSV([
+      ["# Either put an inline [X>Y] marker in the sequence and leave edit/position blank"],
+      ["# or give edit (A>G / T>C / C>T / G>A) together with a 1-based position."],
+      ["# frame: 0 / 1 / 2 for the index of the first base of codon 1; blank for non-coding."],
+      ["# Lines beginning with # are ignored."],
+      ["name","sequence","edit","position","frame"],
+      ["example_marker","ATGGCATCCGAGTTCAAGCGAGGCTACACCAAGAGG[C>T]TGAACTGCTCAGATGTG","","","0"],
+      ["example_explicit","ATGGCATCCGAGTTCAAGCGAGGCTACACCAAGAGGCTGAACTGCTCAGATGTG","C>T","19","0"]
+    ]));
+  });
+  $("batchFileBtn").addEventListener("click", function(){ $("batchFile").click(); });
+  $("batchFile").addEventListener("change", function(){
+    var fl = this.files && this.files[0];
+    if(!fl) return;
+    var rd = new FileReader();
+    rd.onload = function(){ $("batchIn").value = String(rd.result || ""); runBatch($("batchIn").value); };
+    rd.onerror = function(){ toast("Could not read that file"); };
+    rd.readAsText(fl);
+    this.value = "";
+  });
+  $("bAllRows").addEventListener("change", function(){ S.bAll = this.checked; renderBatch(); });
+  $("bCopy").addEventListener("click", function(){
+    var rows = batchRows();
+    if(!rows) return toast("Nothing to copy");
+    copyText(toTSV(rows), "Batch results copied as TSV");
+  });
+  $("bDl").addEventListener("click", function(){
+    var rows = batchRows();
+    if(!rows) return toast("Nothing to download");
+    download("umax-batch-guides.csv", toCSV(rows));
+  });
+
+  /* coordinate */
+  $("fetchBtn").addEventListener("click", fetchRegion);
+  $("bpIn").addEventListener("keydown", function(ev){ if(ev.key === "Enter") fetchRegion(); });
+
+  /* custom editors */
+  $("cAdd").addEventListener("click", function(){
+    var name = ($("cName").value || "").trim();
+    var pam  = ($("cPam").value || "").trim().toUpperCase();
+    var w1 = parseInt($("cW1").value,10), w2 = parseInt($("cW2").value,10);
+    var p1 = parseInt($("cP1").value,10), p2 = parseInt($("cP2").value,10);
+    var msg = $("cMsg");
+
+    if(!name) return msg.innerHTML = '<div class="banner bad">Give the editor a name.</div>';
+    if(!pam || !/^[ACGTRYSWKMBDHVN]+$/.test(pam))
+      return msg.innerHTML = '<div class="banner bad">PAM must use A C G T and IUPAC codes only.</div>';
+    if(isNaN(w1)||isNaN(w2)||w1<1||w2>20||w1>w2)
+      return msg.innerHTML = '<div class="banner bad">Window must be between 1 and 20, with "from" no greater than "to".</div>';
+    if(isNaN(p1)) p1 = w1;
+    if(isNaN(p2)) p2 = w2;
+    if(p1 < w1 || p2 > w2 || p1 > p2)
+      return msg.innerHTML = '<div class="banner bad">The peak range must sit inside the window.</div>';
+
+    for(var i=0;i<CUSTOM.length;i++) if(CUSTOM[i].id === name)
+      return msg.innerHTML = '<div class="banner bad">A custom editor called ' + esc(name) + ' already exists.</div>';
+
+    CUSTOM.push({
+      id:name, fam:$("cFam").value, cas:"custom", pam:pam,
+      win:[w1,w2], peak:[p1,p2],
+      kind:(w2-w1) <= 2 ? "precise" : (w2-w1) >= 7 ? "broad" : "std",
+      custom:true, use:"User-defined profile. Window " + w1 + "-" + w2 + ", PAM " + pam + "."
+    });
+    saveCustom();
+    $("cName").value = $("cPam").value = $("cW1").value = $("cW2").value = $("cP1").value = $("cP2").value = "";
+    msg.innerHTML = '<div class="banner">Added ' + esc(name) + '. It is included whenever the editor set is in use.</div>';
+    renderEditors(); render();
+  });
+  $("cClear").addEventListener("click", function(){
+    if(!CUSTOM.length) return toast("No custom editors to remove");
+    CUSTOM = []; saveCustom();
+    $("cMsg").innerHTML = '<div class="banner">All custom editors removed.</div>';
+    renderEditors(); render();
+  });
+
+  /* theme */
+  $("themeBtn").addEventListener("click", function(){
+    var cur = document.documentElement.getAttribute("data-theme");
+    var next = cur === "dark" ? "light" : cur === "light" ? "dark"
+             : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark");
+    document.documentElement.setAttribute("data-theme", next);
+    try{ if(window.localStorage) localStorage.setItem("umax.theme", next); }catch(e){}
+  });
+
+  /* example */
+  $("exampleBtn").addEventListener("click", function(){
+    S.mode = "seq";
+    for(var j=0;j<segBtns.length;j++)
+      segBtns[j].setAttribute("aria-pressed", segBtns[j].getAttribute("data-mode")==="seq" ? "true" : "false");
+    $("paneSeq").hidden = false; $("paneCoord").hidden = true; $("paneBatch").hidden = true;
+
+    $("seqIn").value = EXAMPLE; S.seq = EXAMPLE;
+    $("famSel").value = "CBE"; S.fam = "CBE";
+    $("setSel").value = "umax"; S.set = "umax";
+    $("genomeSel").value = "danRer11"; S.genome = "danRer11";
+    $("frameSel").value = "0"; S.frame = 0;
+    S.target = 18; $("posIn").value = "19";
+    renderEditors(); render(); switchTab("guides");
+    toast("Example: C19\u2192T turns CGA (Arg7) into a TGA stop");
+  });
+}
+
+/* ===================== boot ===================== */
+function start(){
+  loadCustom();
+  loadEndpoint();
+  try{
+    var sg = window.localStorage ? localStorage.getItem("umax.genome") : null;
+    if(sg){ for(var gq=0; gq<GENOMES.length; gq++) if(GENOMES[gq].id===sg) S.genome = sg; }
+  }catch(e){}
+  if(EP.base) $("epIn").value = EP.base;
+  try{
+    var th = window.localStorage ? localStorage.getItem("umax.theme") : null;
+    if(th) document.documentElement.setAttribute("data-theme", th);
+  }catch(e){}
+
+  bind();
+  markDownloads();   /* disabled until the capability answers */
+  initDownloads();
+
+  $("seqIn").value = EXAMPLE; S.seq = EXAMPLE;
+  $("famSel").value = "CBE"; S.fam = "CBE";
+  $("frameSel").value = "0"; S.frame = 0;
+  S.target = 18; $("posIn").value = "19";
+
+  renderEditors();
+  renderBatch();
+  render();
+  switchTab("guides");
+}
+
+if(window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+else if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+else start();
+})();
+</script>
+</body>
+</html>

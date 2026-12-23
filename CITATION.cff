@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+title: BEmodel
+message: >-
+  If you use this tool, please cite the publications the editor
+  parameters are taken from, listed under references below.
+type: software
+authors:
+  - family-names: Varshney
+    given-names: Gaurav K.
+    affiliation: Oklahoma Medical Research Foundation, Oklahoma City, OK, USA
+repository-code: "https://github.com/thevarshneylab/bemodel"
+abstract: >-
+  A browser-based sgRNA designer for modelling variants with cytosine and
+  adenine base editors, in any organism. It places a chosen target base
+  within each editor's published editing window and reports bystander
+  edits, codon-level consequences and a scored ranking. Editor profiles
+  carry their provenance: the Umax families were characterised in
+  zebrafish embryos, the standard editors in mammalian cell culture.
+keywords:
+  - CRISPR
+  - base editing
+  - sgRNA design
+  - variant modelling
+  - ABE
+  - CBE
+license: MIT
+version: 0.1.0
+date-released: "2026-12-23"
+references:
+  - type: article
+    title: >-
+      ABE-ultramax for high-efficiency biallelic adenine base editing in
+      zebrafish
+    authors:
+      - family-names: Qin
+        given-names: Wei
+      - family-names: Varshney
+        given-names: Gaurav K.
+    journal: Nature Communications
+    volume: 15
+    start: 5613
+    year: 2024
+    doi: 10.1038/s41467-024-49943-1
+  - type: article
+    title: >-
+      High-efficiency TadA cytosine base editors for precise modelling of
+      human disease variants
+    authors:
+      - family-names: Qin
+        given-names: Wei
+      - family-names: Varshney
+        given-names: Gaurav K.
+    journal: Nature Biomedical Engineering
+    year: 2026
+    doi: 10.1038/s41551-025-01607-1
