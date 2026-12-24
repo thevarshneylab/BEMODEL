@@ -1,0 +1,13 @@
+{
+  "name": "bemodel",
+  "version": "2.0.0",
+  "private": true,
+  "description": "BEmodel cross-species base-editing guide designer & ClinVar Atlas",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
